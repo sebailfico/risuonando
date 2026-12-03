@@ -43,6 +43,9 @@ const FOCUS_DIST = 520;    // distanza della camera quando si vola su un punto (
 
 const $ = (id) => document.getElementById(id);
 const LS_LANG = 'atlante.lang';
+const DEFAULT_LANG = 'it';
+// icona "focus": mostra solo questo canale
+const FOCUS_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 // ---------------------------------------------------------------------------
 // Stato
@@ -524,7 +527,7 @@ function renderMeridianList() {
     const li = document.createElement('li');
     li.className = S.hidden.has(m.code) ? 'off' : '';
     li.innerHTML = `<span class="sw" style="background:${m.color}"></span><span>${esc(merName(m.code))}</span>
-      <span class="abbr">${esc(merAbbr(m.code))}</span><button class="only" type="button">${esc(t('only'))}</button>`;
+      <span class="abbr">${esc(merAbbr(m.code))}</span><button class="only" type="button" title="${esc(t('only_this'))}" aria-label="${esc(t('only_this'))}">${FOCUS_ICON}</button>`;
     li.addEventListener('click', (e) => {
       if (e.target.closest('.only')) { closePanels(); showOnly(m.code, true); return; }
       if (S.hidden.has(m.code)) S.hidden.delete(m.code); else S.hidden.add(m.code);
@@ -712,21 +715,19 @@ async function setLanguage(code) {
   document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', el.title); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   $('langSelect').value = code;
+  $('langCode').textContent = code.toUpperCase();
   buildSearchIndex();
   renderMeridianList();
   if (S.selected) renderCard();
   if (input.value) renderResults();
 }
 function pickInitialLanguage() {
+  // italiano di default; resta la lingua scelta l'ultima volta, se c'è
   const avail = S.langs.map((l) => l.code);
   let saved = null;
   try { saved = localStorage.getItem(LS_LANG); } catch { /* */ }
   if (saved && avail.includes(saved)) return saved;
-  for (const l of navigator.languages || [navigator.language]) {
-    const base = (l || '').toLowerCase().split('-')[0];
-    if (avail.includes(base)) return base;
-  }
-  return avail.includes('en') ? 'en' : avail[0];
+  return avail.includes(DEFAULT_LANG) ? DEFAULT_LANG : avail[0];
 }
 $('langSelect').addEventListener('change', (e) => setLanguage(e.target.value));
 

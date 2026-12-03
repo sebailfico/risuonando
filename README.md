@@ -42,7 +42,7 @@ data/             dati Acu361 (CC BY-SA 4.0) — non modificati
    { "code": "de", "name": "Deutsch" }
    ```
 
-Fatto: compare nel menu, e viene scelta da sola se è la lingua del browser.
+Fatto: compare nel menu delle lingue. La lingua predefinita è l'italiano (`DEFAULT_LANG` in `app.js`); il sito ricorda l'ultima lingua scelta.
 
 Ogni file di lingua ha tre parti:
 

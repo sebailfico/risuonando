@@ -8,7 +8,6 @@
     "meridians": "Meridians",
     "all": "All",
     "none": "None",
-    "only": "only",
     "only_this": "Show only this meridian",
     "show_meridian": "Show meridian",
     "points_count": "{n} points",
@@ -30,20 +29,62 @@
     "disclaimer": "A tool for study and reference. It does not replace training or professional judgement."
   },
   "meridians": {
-    "LU": { "name": "Lung", "abbr": "LU" },
-    "LI": { "name": "Large Intestine", "abbr": "LI" },
-    "ST": { "name": "Stomach", "abbr": "ST" },
-    "SP": { "name": "Spleen", "abbr": "SP" },
-    "HT": { "name": "Heart", "abbr": "HT" },
-    "SI": { "name": "Small Intestine", "abbr": "SI" },
-    "BL": { "name": "Bladder", "abbr": "BL" },
-    "KI": { "name": "Kidney", "abbr": "KI" },
-    "PC": { "name": "Pericardium", "abbr": "PC" },
-    "TE": { "name": "Triple Energizer", "abbr": "TE" },
-    "GB": { "name": "Gallbladder", "abbr": "GB" },
-    "LR": { "name": "Liver", "abbr": "LR" },
-    "GV": { "name": "Governor Vessel", "abbr": "GV" },
-    "CV": { "name": "Conception Vessel", "abbr": "CV" }
+    "LU": {
+      "name": "Lung",
+      "abbr": "LU"
+    },
+    "LI": {
+      "name": "Large Intestine",
+      "abbr": "LI"
+    },
+    "ST": {
+      "name": "Stomach",
+      "abbr": "ST"
+    },
+    "SP": {
+      "name": "Spleen",
+      "abbr": "SP"
+    },
+    "HT": {
+      "name": "Heart",
+      "abbr": "HT"
+    },
+    "SI": {
+      "name": "Small Intestine",
+      "abbr": "SI"
+    },
+    "BL": {
+      "name": "Bladder",
+      "abbr": "BL"
+    },
+    "KI": {
+      "name": "Kidney",
+      "abbr": "KI"
+    },
+    "PC": {
+      "name": "Pericardium",
+      "abbr": "PC"
+    },
+    "TE": {
+      "name": "Triple Energizer",
+      "abbr": "TE"
+    },
+    "GB": {
+      "name": "Gallbladder",
+      "abbr": "GB"
+    },
+    "LR": {
+      "name": "Liver",
+      "abbr": "LR"
+    },
+    "GV": {
+      "name": "Governor Vessel",
+      "abbr": "GV"
+    },
+    "CV": {
+      "name": "Conception Vessel",
+      "abbr": "CV"
+    }
   },
   "points": {}
 }

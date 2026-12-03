@@ -8,7 +8,6 @@
     "meridians": "Canali",
     "all": "Tutti",
     "none": "Nessuno",
-    "only": "solo",
     "only_this": "Mostra solo questo canale",
     "show_meridian": "Mostra il canale",
     "points_count": "{n} punti",
@@ -30,20 +29,78 @@
     "disclaimer": "Strumento di studio e consultazione. Non sostituisce la formazione né il giudizio di un professionista."
   },
   "meridians": {
-    "LU": { "name": "Polmone", "abbr": "P" },
-    "LI": { "name": "Grosso Intestino", "abbr": "GI" },
-    "ST": { "name": "Stomaco", "abbr": "E" },
-    "SP": { "name": "Milza-Pancreas", "abbr": "MP", "aliases": ["RP", "M"] },
-    "HT": { "name": "Cuore", "abbr": "C" },
-    "SI": { "name": "Intestino Tenue", "abbr": "IG", "aliases": ["IT"] },
-    "BL": { "name": "Vescica", "abbr": "V" },
-    "KI": { "name": "Rene", "abbr": "R" },
-    "PC": { "name": "Pericardio", "abbr": "MC", "aliases": ["PC"] },
-    "TE": { "name": "Triplice Riscaldatore", "abbr": "TR" },
-    "GB": { "name": "Vescica Biliare", "abbr": "VB" },
-    "LR": { "name": "Fegato", "abbr": "F", "aliases": ["FE"] },
-    "GV": { "name": "Vaso Governatore", "abbr": "VG", "aliases": ["DM"] },
-    "CV": { "name": "Vaso Concezione", "abbr": "VC", "aliases": ["RM"] }
+    "LU": {
+      "name": "Polmone",
+      "abbr": "P"
+    },
+    "LI": {
+      "name": "Intestino Crasso",
+      "abbr": "GI",
+      "aliases": [
+        "IC"
+      ]
+    },
+    "ST": {
+      "name": "Stomaco",
+      "abbr": "E"
+    },
+    "SP": {
+      "name": "Milza-Pancreas",
+      "abbr": "RP",
+      "aliases": [
+        "MP",
+        "M"
+      ]
+    },
+    "HT": {
+      "name": "Cuore",
+      "abbr": "C"
+    },
+    "SI": {
+      "name": "Intestino Tenue",
+      "abbr": "IG",
+      "aliases": [
+        "IT"
+      ]
+    },
+    "BL": {
+      "name": "Vescica",
+      "abbr": "V"
+    },
+    "KI": {
+      "name": "Rene",
+      "abbr": "R"
+    },
+    "PC": {
+      "name": "Pericardio (Maestro del Cuore)",
+      "abbr": "MC"
+    },
+    "TE": {
+      "name": "Triplice Riscaldatore",
+      "abbr": "TR"
+    },
+    "GB": {
+      "name": "Vescicola Biliare",
+      "abbr": "VB"
+    },
+    "LR": {
+      "name": "Fegato",
+      "abbr": "F"
+    },
+    "GV": {
+      "name": "Vaso Governatore",
+      "abbr": "VG",
+      "aliases": [
+        "DM"
+      ]
+    },
+    "CV": {
+      "name": "Vaso Concezione",
+      "abbr": "VC",
+      "aliases": [
+        "RM"
+      ]
+    }
   },
   "points": {}
 }
