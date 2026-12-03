@@ -86,8 +86,8 @@ poi apri <http://localhost:8000>.
 ## Crediti e licenze
 
 - **Codice del sito** (`index.html`, `style.css`, `app.js`, `lang/`): MIT, vedi [LICENSE](LICENSE).
-- **Dati** (`data/`): da [Acu361](https://github.com/Elwyn921/Acu361), Human Motion & Molecular Health Lab, Purdue University,
-  licenza **CC BY-SA 4.0** ([data/LICENSE](data/LICENSE)). Chi li modifica e li ridistribuisce deve mantenere la stessa licenza e citare la fonte.
+- **Dati** (`data/`): da [Acu361](https://github.com/Elwyn921/Acu361) versione 1.0.1, Human Motion & Molecular Health Lab, Purdue University,
+  DOI [10.5281/zenodo.24448101](https://doi.org/10.5281/zenodo.24448101), licenza **CC BY-SA 4.0** ([data/LICENSE](data/LICENSE)). Chi li modifica e li ridistribuisce deve mantenere la stessa licenza e citare la fonte.
   Dettagli e modifiche al modello: [data/ATTRIBUTIONS.md](data/ATTRIBUTIONS.md).
 - Modello del corpo: "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0";
   "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan".
