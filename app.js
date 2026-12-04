@@ -51,7 +51,7 @@ const FOCUS_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden=
 // Quando se ne mostra almeno uno, il canale principale diventa nero.
 // "internal": corrono dentro il corpo, quindi la pelle diventa semitrasparente da sola.
 const COLL_TYPES = [
-  { key: 'jing_jin', color: '#2f9e44', internal: false }, // tendino-muscolari (superficiali): verde
+  { key: 'jing_jin', color: '#2f9e44', dark: '#1d6b2f', internal: false }, // tendino-muscolari (superficiali): verde, a fasce
   { key: 'luo_trans', color: '#1fa2e0', internal: true }, // luò trasversali: azzurro
   { key: 'luo_long', color: '#1f3fbf', internal: true },  // luò longitudinali: blu
   { key: 'jing_bie', color: '#d23c3c', internal: true },  // divergenti (profondi): rosso
@@ -555,6 +555,7 @@ function deselect() {
   highlight.clear();
   updatePointScale(true);
   $('card').hidden = true;
+  document.body.classList.remove('has-card');
   history.replaceState(null, '', location.pathname + location.search);
   requestRender();
 }
@@ -593,6 +594,7 @@ function renderCard() {
   $('prevBtn').onclick = () => prev && select(prev.code);
   $('nextBtn').onclick = () => next && select(next.code);
   $('card').hidden = false;
+  document.body.classList.add('has-card');
 }
 
 // Testi dei punti: {ST36} diventa un rimando cliccabile, scritto con la sigla della lingua scelta (S36).
@@ -659,23 +661,71 @@ $('meridiansBtn').addEventListener('click', () => togglePanel('meridiansPanel'))
 $('viewsBtn').addEventListener('click', () => togglePanel('viewsPanel'));
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { goView(b.dataset.view); closePanels(); }));
 $('skinBtn').addEventListener('click', () => { S.autoSkin = false; setTransparent(!S.transparent); });
+// reset: tutti i canali, nessun punto selezionato, vista di fronte
+$('resetBtn').addEventListener('click', () => {
+  closePanels();
+  closeSearch(true);
+  S.hidden.clear();
+  applyVisibility();
+  if (S.selected) deselect();
+  goView('front');
+});
 $('infoBtn').addEventListener('click', () => $('credits').showModal());
 
 // ---------------------------------------------------------------------------
-// Canali collaterali (luò): compaiono quando si guarda un solo canale
+// Canali collaterali: compaiono quando si guarda un solo canale
 // ---------------------------------------------------------------------------
-const collMeshes = new Map(); // "LU:luo_long" -> LineSegments2
+const collMeshes = new Map(); // "LU:luo_long" -> LineSegments2 (o gruppo fasce + nodi per i jīng jīn)
+const knotGeo = new THREE.SphereGeometry(3.2, 14, 10);
 
 function focusedMeridian() {
   const on = MERIDIANS.filter((m) => !S.hidden.has(m.code));
   return on.length === 1 ? on[0].code : null;
 }
 
+// jīng jīn: fasce sulla pelle (ogni campione ha bordo sinistro, centro e bordo destro) e nodi (結) alle articolazioni
+function bandMesh(d, type) {
+  const pos = [], idx = [];
+  for (const bands of Object.values(d.bands)) {
+    for (const band of bands) {
+      const base = pos.length / 3;
+      for (const smp of band) pos.push(...smp);
+      for (let i = 0; i + 1 < band.length; i++) {
+        const a = base + i * 3, b = a + 3;
+        idx.push(a, a + 1, b, a + 1, b + 1, b, a + 1, a + 2, b + 1, a + 2, b + 2, b + 1);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  const band = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+    color: type.color, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...ON_TOP,
+  }));
+  band.renderOrder = 1;
+  const knots = Object.values(d.knots).flat();
+  const km = new THREE.InstancedMesh(knotGeo, new THREE.MeshLambertMaterial({ color: type.dark, ...ON_TOP }), knots.length);
+  knots.forEach((p, i) => km.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p[0], p[1], p[2])));
+  km.frustumCulled = false;
+  km.renderOrder = 2;
+  const g = new THREE.Group();
+  g.add(band, km);
+  return g;
+}
+
 function collMesh(code, type) {
   const k = `${code}:${type.key}`;
   if (collMeshes.has(k)) return collMeshes.get(k);
+  const d = S.collData.meridians[code][type.key];
+  if (d.bands) {
+    const g = bandMesh(d, type);
+    collMeshes.set(k, g);
+    scene.add(g);
+    return g;
+  }
   const pos = [];
-  for (const lines of Object.values(S.collData.meridians[code][type.key].lines)) {
+  for (const lines of Object.values(d.lines)) {
     for (const P of lines) for (let i = 0; i + 1 < P.length; i++) pos.push(...P[i], ...P[i + 1]);
   }
   const geo = new LineSegmentsGeometry();
@@ -731,6 +781,7 @@ function contactsOf(d, code) {
 
 function renderCollPanel(entry, avail, anyOn) {
   $('collPanel').hidden = !avail.length;
+  document.body.classList.toggle('has-coll', avail.length > 0);
   if (!avail.length) return;
   const ref = (code) => {
     const c = S.byCode.get(code);
@@ -741,16 +792,21 @@ function renderCollPanel(entry, avail, anyOn) {
   for (const ct of avail) {
     const d = entry[ct.key];
     const from = [].concat(d.from).map(ref).join(' ');
-    rows.push(`<li><label><input type="checkbox" data-type="${ct.key}"${S.collOn.has(ct.key) ? ' checked' : ''}>
+    rows.push(`<li><label><input type="checkbox" data-type="${ct.key}" style="accent-color:${ct.color}"${S.collOn.has(ct.key) ? ' checked' : ''}>
       <span class="sw" style="background:${ct.color}"></span><span>${esc(t(ct.key))}</span></label>
       <span class="pts">${d.to ? `${from} → ${ref(d.to)}` : from}</span></li>`);
     const more = S.collOn.has(ct.key) ? (d.contacts || []).filter((c) => c !== d.to) : [];
     if (more.length) rows.push(`<li class="contacts">${esc(t('touches'))} ${more.map(ref).join(' ')}</li>`);
   }
   $('collList').innerHTML = rows.join('');
-  const zh = avail.map((ct) => entry[ct.key].text_zh).find(Boolean) || '';
-  $('collTextZh').textContent = zh;
-  $('collText').hidden = !zh;
+  // testo classico di ogni tipo (luò longitudinale e trasversale hanno lo stesso passo)
+  const texts = new Map();
+  for (const ct of avail) {
+    const zh = entry[ct.key].text_zh;
+    if (zh) texts.set(zh, [...(texts.get(zh) || []), t(ct.key)]);
+  }
+  $('collTexts').innerHTML = [...texts].map(([zh, labels]) => `<h4>${esc(labels.join(' · '))}</h4><p lang="zh">${esc(zh)}</p>`).join('');
+  $('collText').hidden = !texts.size;
 }
 $('collList').addEventListener('change', (e) => {
   const k = e.target.dataset?.type;
@@ -963,12 +1019,13 @@ async function main() {
   await setLanguage(pickInitialLanguage());
   $('loadingText').textContent = t('loading');
 
-  const [points, meridians, skinBuf, garmentBuf, collaterals] = await Promise.all([
+  // i collaterali (facoltativi) arrivano dopo, senza ritardare la comparsa del corpo
+  const collaterals = fetchJSON('data/collaterals.json').catch((e) => { console.warn(e); return null; });
+  const [points, meridians, skinBuf, garmentBuf] = await Promise.all([
     fetchJSON('data/points.json'),
     fetchJSON('data/meridians.json'),
     fetchBin('data/skin.glb'),
     fetchBin('data/garment.glb'),
-    fetchJSON('data/collaterals.json').catch((e) => { console.warn(e); return null; }), // facoltativo
   ]);
   const skin = parseGLB(skinBuf);
   fixWinding(skin);
@@ -983,8 +1040,7 @@ async function main() {
   buildPoints(points);
   buildLines(meridians);
   buildSearchIndex();
-  S.collData = collaterals;
-  updateCollaterals();
+  collaterals.then((c) => { S.collData = c; updateCollaterals(); });
 
   resize();
   goView('front', false);

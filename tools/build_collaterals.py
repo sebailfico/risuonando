@@ -1,4 +1,4 @@
-"""Costruisce data/collaterals.json: i percorsi dei 15 luò (vasi di collegamento), dentro il corpo.
+"""Costruisce data/collaterals.json: i canali collaterali (luò, jīng bié, jīng jīn).
 
 Uso:  python -I tools/build_collaterals.py
 
@@ -6,6 +6,12 @@ Fonte del percorso: Língshū (靈樞), cap. 10 «Jīngmài» (經脈), testo di
 (zh.wikisource, 黃帝內經/靈樞第三卷). Il testo dice dove vanno i luò, non a che profondità:
 la geometria qui sotto è un'interpretazione, disegnata qualche millimetro sotto la pelle
 (o fino agli organi, quando il testo li nomina). Va verificata da chi conosce la materia.
+
+Jīng bié (divergenti): Língshū cap. 11 «Jīngbié» (經別), stessa pagina di Wikisource. Corrono in profondità
+fino agli organi e riemergono al collo o al viso, dove si uniscono al canale yang della coppia.
+Jīng jīn (tendino-muscolari): Língshū cap. 13 «Jīngjīn» (經筋, 黃帝內經/靈樞第四卷). Sono superficiali:
+fasce sulla pelle con i "nodi" (結) alle articolazioni. Le parti che il testo porta dentro il corpo
+(«結於胸中», «循脊內») sono disegnate sulla superficie sopra di esse.
 
 - Luò longitudinale: il percorso descritto nel testo, a partire dal punto luò.
 - Luò trasversale: dal punto luò al punto yuán del canale accoppiato (convenzione diffusa;
@@ -26,9 +32,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
 
 SOURCE = {
-    'title': '黃帝內經/靈樞第三卷 (經脈第十)',
+    'title': '黃帝內經/靈樞第三卷 (經脈第十, 經別第十一)',
     'url': 'https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E4%B8%89%E5%8D%B7',
     'revid': 2520099,
+}
+SOURCE_JIN = {
+    'title': '黃帝內經/靈樞第四卷 (經筋第十三)',
+    'url': 'https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E5%9B%9B%E5%8D%B7',
+    'revid': 1529472,
 }
 
 # Testo del percorso di ogni luò (Língshū, cap. 10), senza la parte sui sintomi.
@@ -49,6 +60,57 @@ TEXT = {
     'CV': '任脈之別，名曰尾翳，下鳩尾，散於腹。',
     'GV': '督脈之別，名曰長強，挾膂上項，散頭上，下當肩胛左右，別走太陽，入貫膂。',
 }
+
+# Jīng bié (Língshū cap. 11), solo il percorso.
+TEXT_BIE = {
+    'BL': '足太陽之正，別入於膕中，其一道下尻五寸，別入於肛，屬於膀胱，散之腎，循膂，當心入散。直者，從膂上出於項，復屬於太陽，此為一經也。',
+    'KI': '足少陰之正，至膕中，別走太陽而合，上至腎，當十四椎，出屬帶脈。直者，繫舌本，復出於項，合於太陽，此為一合。',
+    'GB': '足少陽之正，繞髀，入毛際，合於厥陰。別者，入季脇之間，循胸裏，屬膽，散之，上肝，貫心以上挾咽，出頤頷中，散於面，繫目系，合少陽於外眥也。',
+    'LR': '足厥陰之正，別跗上，上至毛際，合於少陽，與別俱行，此為二合也。',
+    'ST': '足陽明之正，上至髀，入於腹裏，屬胃，散之脾，上通於心，上循咽，出於口，上頞䪼，還繫目系，合於陽明也。',
+    'SP': '足太陰之正，上至髀，合於陽明，與別俱行，上結於咽，貫舌中，此為三合也。',
+    'SI': '手太陽之正，指地，別於肩解，入腋走心，繫小腸也。',
+    'HT': '手少陰之正，別入於淵液兩筋之間，屬於心，上走喉嚨，出於面，合目內眥，此為四合也。',
+    'TE': '手少陽之正，指天，別於巔，入缺盆，下走三焦，散於胸中也。',
+    'PC': '手心主之正，別下淵液三寸，入胸中，別屬三焦，出循喉嚨，出耳後，合少陽完骨之下，此為五合也。',
+    'LI': '手陽明之正，從手循膺乳，別於肩髃，入柱骨，下走大腸，屬於肺，上循喉嚨，出缺盆，合於陽明也。',
+    'LU': '手太陰之正，別入淵液少陰之前，入走肺，散之太陽，上出缺盆，循喉嚨，復合陽明，此六合也。',
+}
+# Jīng jīn (Língshū cap. 13), solo il percorso. Varianti grafiche della pagina normalizzate
+# (襖→髃, 協/恢→脇, 噛→眇; «入下，腋上出缺盆» → «入腋下，上出缺盆»).
+TEXT_JIN = {
+    'BL': '足太陽之筋，起於足小指，上結於踝，邪上結於膝，其下循足外側，結於踵，上循跟，結於膕。其別者，結於踹外，上膕中內廉，與膕中并上結於臀，上挾脊上項。其支者，別入結於舌本。其直者，結於枕骨上頭，下顏，結於鼻。其支者，為目上綱，下結於頄。其支者，從腋後外廉，結於肩髃。其支者，入腋下，上出缺盆，上結於完骨。其支者，出缺盆，邪上出於頄。',
+    'GB': '足少陽之筋，起於小指次指，上結外踝，上循脛外廉，結於膝外廉。其支者，別起外輔骨，上走髀，前者結於伏兔之上，後者結於尻。其直者，上乘眇季脇，上走腋前廉，繫於膺乳，結於缺盆。直者，上出腋，貫缺盆，出太陽之前，循耳後，上額角，交巔上，下走頷，上結於頄。支者，結於目眥為外維。',
+    'ST': '足陽明之筋，起於中三指，結於跗上，邪外上加於輔骨，上結於膝外廉，直上結於髀樞，上循脇，屬脊。其直者，上循骭，結於膝。其支者，結於外輔骨，合少陽。其直者，上循伏兔，上結於髀，聚於陰器，上腹而布，至缺盆而結，上頸，上挾口，合於頄，下結於鼻，上合於太陽，太陽為目上網，陽明為目下網。其支者，從頰結於耳前。',
+    'SP': '足太陰之筋，起於大指之端內側，上結於內踝，其直者絡於膝內輔骨，上循陰股，結於髀，聚於陰器，上腹，結於齊，循腹裏，結於肋，散於胸中。其內者，著於脊。',
+    'KI': '足少陰之筋，起於小指之下，並足太陰之筋，邪走內踝之下，結於踵，與太陽之筋合，而上結於內輔之下，並太陰之筋而上，循陰股，結於陰器，循脊內，挾膂，上至項，結於枕骨，與足太陽之筋合。',
+    'LR': '足厥陰之筋，起於大指之上，上結於內踝之前，上循脛，上結內輔之下，上循陰股，結於陰器，絡諸筋。',
+    'SI': '手太陽之筋，起於小指之上，結於腕，上循臂內廉，結於肘內銳骨之後，彈之應小指之上，入結於腋下。其支者，後走腋後廉，上繞肩胛，循頸，出走太陽之前，結於耳後完骨。其支者，入耳中。直者，出耳上，下結於頷，上屬目外眥。',
+    'TE': '手少陽之筋，起於小指次指之端，結於腕，上循臂，結於肘，上繞臑外廉，上肩，走頸，合手太陽。其支者，當曲頰入繫舌本。其支者，上曲牙，循耳前，屬目外眥，上乘頷，結於角。',
+    'LI': '手陽明之筋，起於大指次指之端，結於腕，上循臂，上結於肘外，上臑，結於髃。其支者，繞肩胛，挾脊。直者，從肩髃上頸。其支者，上頰，結於頄。直者，上出手太陽之前，上左角，絡頭，下右頷。',
+    'LU': '手太陰之筋，起於大指之上，循指上行，結於魚後，行寸口外側，上循臂，結肘中，上臑內廉，入腋下，出缺盆，結肩前髃，上結缺盆，下結胸裏，散貫賁，合賁下，抵季脇。',
+    'PC': '手心主之筋，起於中指，與太陰之筋並行，結於肘內廉，上臂陰，結腋下，下散前後挾脇。其支者，入腋，散胸中，結於臂。',
+    'HT': '手少陰之筋，起於小指之內側，結於銳骨，上結肘內廉，上入腋，交太陰，挾乳裏，結於胸中，循臂，下繫於齊。',
+}
+
+# Jīng bié: punto dove si stacca (from), punto dove si unisce al canale yang della coppia (to, se lo raggiunge)
+# e punti di altri canali toccati dal percorso.
+BIE = {
+    'BL': ('BL40', 'BL10', []),
+    'KI': ('KI10', 'BL10', ['BL40', 'GV4', 'GB26']),            # 至膕中，別走太陽而合；當十四椎，出屬帶脈
+    'GB': ('GB30', 'GB1', ['ST30', 'LR13', 'ST5']),             # 入毛際；入季脇之間；出頤頷中
+    'LR': ('LR3', 'GB1', ['ST30', 'LR13', 'ST5']),              # 上至毛際，合於少陽，與別俱行
+    'ST': ('ST31', 'ST1', []),
+    'SP': ('SP11', None, ['ST31']),                             # 上至髀，合於陽明
+    'SI': ('SI10', None, ['HT1']),                              # 別於肩解，入腋
+    'HT': ('HT1', 'BL1', ['GB22', 'ST3']),                      # 別入於淵液；出於面，合目內眥
+    'TE': ('GV20', None, ['ST12']),                             # 別於巔，入缺盆
+    'PC': ('PC1', 'TE16', ['GB22', 'TE17']),                    # 別下淵液；出耳後，合少陽完骨之下
+    'LI': ('LI15', 'LI18', ['ST15', 'ST17', 'ST12']),           # 循膺乳；出缺盆
+    'LU': ('LU1', 'LI18', ['GB22', 'ST12']),                    # 別入淵液；上出缺盆；復合陽明
+}
+JIN_FROM = {'BL': 'BL67', 'GB': 'GB44', 'ST': 'ST45', 'SP': 'SP1', 'KI': 'KI1', 'LR': 'LR1',
+            'SI': 'SI1', 'TE': 'TE1', 'LI': 'LI1', 'LU': 'LU11', 'PC': 'PC9', 'HT': 'HT9'}
 
 # Punto luò e punto yuán del canale accoppiato (luò trasversale).
 LUO = {
@@ -99,11 +161,36 @@ SIDED = {
     'lumbar_front': (30.0, 1036.0, 12.0),
     'lumbar_body': (18.0, 1045.0, -45.0),     # corpo vertebrale lombare, di lato
     'axilla_in': (100.0, 1285.0, 14.0),
+    # per i jīng bié
+    'lung': (69.4, 1299.0, 9.4),
+    'kidney': (60.0, 1105.0, -14.0),
+    'large_intestine': (70.0, 1012.0, 5.0),   # colon discendente / ascendente
+    'larynx': (8.0, 1496.0, 23.0),            # 喉嚨
+    'pharynx': (12.0, 1525.0, 35.0),          # 咽
+    'beside_throat': (16.0, 1488.0, 26.0),
+    'mouth': (10.0, 1530.0, 78.0),            # 口
+    'tongue_mid': (5.0, 1518.0, 48.0),        # 舌中
+    'nose_root': (6.0, 1588.0, 74.0),         # 頞
+    'face_in': (18.0, 1560.0, 66.0),
+    'trachea': (6.0, 1420.0, 2.0),
+    'cervical': (10.0, 1440.0, -60.0),        # 柱骨: colonna cervicale
+    'chest_in': (40.0, 1290.0, 60.0),         # 胸中
+    'upper_jiao': (18.0, 1300.0, 52.0),       # 三焦: tre livelli del tronco
+    'middle_jiao': (15.0, 1150.0, 62.0),
+    'lower_jiao': (15.0, 955.0, 48.0),
+    'abdomen_in': (40.0, 960.0, 45.0),        # 腹裏
+}
+ORGANS = {  # al centro, uguali per i due lati
+    'liver': (-55.0, 1178.0, 25.0), 'gallbladder': (-45.4, 1137.0, 56.3), 'spleen': (85.0, 1161.6, -4.5),
+    'bladder': (0.4, 855.0, 5.0), 'anus': (0.0, 800.0, -78.0),
 }
 
 LIFT = 1.2      # le linee di meridians.json stanno 1,2 mm sopra la pelle
 DEPTH = 8.0     # profondità dei luò sotto la pelle (mm)
 SHALLOW = 5.0   # su mani e piedi
+DEEP = 14.0     # profondità dei jīng bié lungo gli arti
+JIN_LIFT = 1.0  # le fasce dei jīng jīn stanno 1 mm sopra la pelle
+JIN_STEP = 6.0
 STEP = 5.0      # passo dei campioni nel file finale (mm)
 
 
@@ -116,6 +203,9 @@ def mul(a, k): return (a[0] * k, a[1] * k, a[2] * k)
 def dot(a, b): return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 def dist(a, b): return math.sqrt(dot(sub(a, b), sub(a, b)))
 def lerp(a, b, t): return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+
+
+def cross(a, b): return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
 
 
 def unit(a):
@@ -448,21 +538,294 @@ class Builder:
         scap = self.finish([[(tuple(root), True)], self.surf(self.skin.under(tuple(root), 0)[0], self.pos('BL44'), 10)])
         return [main] + heads + [scap]
 
+    # ---------------------------------------------------------------------
+    # Jīng bié (divergenti): linee profonde. Ogni funzione restituisce le polilinee di un lato.
+    # ---------------------------------------------------------------------
+    def org(self, name):
+        return ORGANS[name]
+
+    def xin(self, x, code, depth):
+        """Punto sotto la pelle accanto alla linea mediana (x mm dal centro, verso il lato del percorso)."""
+        return self.skin.under(self.x_at(x, code), depth)[0]
+
+    def para(self, codes, depth=38):
+        """Lungo i muscoli ai lati della colonna (膂): sotto la linea interna della Vescica."""
+        return [self.at(c, depth) for c in codes]
+
+    def bie_BL(self):
+        # dal cavo popliteo sale alla natica, entra nell'ano, vescica, rene; risale lungo la colonna,
+        # all'altezza del cuore vi entra; il ramo diritto esce alla nuca (V10)
+        para = self.para(['BL21', 'BL18', 'BL15', 'BL13', 'BL11'])
+        main = self.finish([self.mer('BL', ['BL40', 'BL36'], DEEP),
+                            self.deep([self.at('BL36', 25), self.org('anus'), self.org('bladder'), self.sided('kidney')]
+                                      + para + [self.at('BL10', 15)])])
+        heart = self.finish([self.deep([para[2], HEART])])  # 當心入散
+        return [main, heart]
+
+    def bie_KI(self):
+        # dal cavo popliteo si unisce al divergente della Vescica, sale al rene, alla seconda lombare (十四椎)
+        # ed esce verso il vaso cintura (帶脈); il ramo diritto va alla radice della lingua e alla nuca
+        spine = self.xin(15, 'GV4', 30)
+        main = self.finish([self.chord(self.at('KI10', DEEP), self.at('BL40', DEEP)), self.mer('BL', ['BL40', 'BL36'], DEEP),
+                            self.deep([self.at('BL36', 25), self.sided('kidney'), spine])])
+        belt = self.finish([[(spine, False)], self.surf_path([self.x_at(15, 'GV4'), self.pos('BL52'), self.pos('GB25'),
+                                                               self.pos('GB26')], DEPTH)])
+        straight = self.finish([self.deep([self.sided('kidney'), (self.sided('kidney')[0] * 0.4, 1300.0, -30.0),
+                                           self.sided('neck_mid'), self.sided('tongue_root'), self.at('BL10', 15)])])
+        return [main, belt, straight]
+
+    def _gb_inner(self):
+        # 入季脇之間，循胸裏，屬膽，散之，上肝，貫心以上挾咽，出頤頷中 … 繫目系，合少陽於外眥
+        return [self.at('ST30', DEEP), self.at('LR13', 15), self.org('gallbladder'), self.org('liver'), HEART,
+                self.sided('beside_throat'), self.at('ST5', 10), self.sided('face_in'), self.sided('eye_system'),
+                self.at('GB1', 6)]
+
+    def bie_GB(self):
+        hip = self.finish([self.mer('GB', ['GB31', 'GB30'], DEEP),
+                           self.surf_path([self.pos('GB30'), self.pos('GB29'), self.pos('ST31'), self.pos('ST30')], DEEP)])
+        main = self.finish([self.deep(self._gb_inner())])
+        face = [self.finish([[self.skin.under(self.pos('ST5'), 10)], self.surf(self.pos('ST5'), self.pos(f), 6)])
+                for f in ('ST3', 'SI18')]  # 散於面
+        return [hip, main] + face
+
+    def bie_LR(self):
+        # dal dorso del piede sale al pube e prosegue insieme al divergente della Vescicola Biliare
+        return [self.finish([self.mer('LR', ['LR3', 'LR12'], DEEP), self.surf(self.pos('LR12'), self.pos('ST30'), DEEP),
+                             self.deep(self._gb_inner())])]
+
+    def _st_inner(self):
+        return [self.at('ST31', DEEP), self.sided('abdomen_in'), STOMACH, HEART, self.sided('pharynx')]
+
+    def bie_ST(self):
+        main = self.finish([self.mer('ST', ['ST32', 'ST31'], DEEP),
+                            self.deep(self._st_inner() + [self.sided('mouth'), self.sided('nose_root'), self.at('ST2', 8),
+                                                          self.sided('eye_system'), self.at('ST1', 6)])])
+        spleen = self.finish([self.deep([STOMACH, self.org('spleen')])])  # 散之脾
+        return [main, spleen]
+
+    def bie_SP(self):
+        # sale alla coscia, si unisce al divergente dello Stomaco, si annoda alla faringe, attraversa la lingua
+        return [self.finish([self.mer('SP', ['SP10', 'SP11'], DEEP), self.chord(self.at('SP11', DEEP), self.at('ST31', DEEP)),
+                             self.deep(self._st_inner() + [self.sided('tongue_mid')])])]
+
+    def bie_SI(self):
+        # «punta verso terra»: dall'articolazione della spalla entra nell'ascella, va al cuore, scende all'intestino tenue
+        return [self.finish([self.deep([self.at('SI10', DEEP), self.at('HT1', 20), self.sided('axilla_in'), HEART,
+                                        self.sided('middle_jiao'), self.sided('small_intestine')])])]
+
+    def bie_HT(self):
+        return [self.finish([self.deep([self.at('HT1', 12), self.at('GB22', DEEP), HEART, self.sided('larynx'),
+                                        self.at('ST3', 8), self.at('BL1', 6)])])]
+
+    def bie_TE(self):
+        # «punta verso il cielo»: si stacca al vertice, scende al cavo sopraclavicolare, poi giù per i tre livelli del tronco
+        # dietro la testa e il collo, lontano dal padiglione dell'orecchio
+        head = self.surf_path([self.x_at(10, 'GV20'), self.pos('GB19'), self.pos('GB20'), self.pos('TE16'), self.pos('ST12')], 8)
+        main = self.finish([head, self.deep([self.at('ST12', 12), self.sided('upper_jiao'), self.sided('middle_jiao'),
+                                             self.sided('lower_jiao')])])
+        chest = [self.finish([self.deep([self.sided('upper_jiao'), self.sided(t)])]) for t in ('lung', 'chest_in')]
+        return [main] + chest
+
+    def bie_PC(self):
+        main = self.finish([self.deep([self.at('PC1', 12), self.at('GB22', DEEP), self.sided('chest_in'), self.sided('larynx'),
+                                       self.sided('beside_cervical'), self.at('TE17', 10), self.at('TE16', 8)])])
+        jiao = self.finish([self.deep([self.sided('chest_in'), self.sided('upper_jiao'), self.sided('middle_jiao'),
+                                       self.sided('lower_jiao')])])
+        return [main, jiao]
+
+    def bie_LI(self):
+        main = self.finish([self.mer('LI', ['LI4', 'LI15'], 12),
+                            self.deep([self.at('LI15', DEEP), self.sided('cervical'), self.sided('lung'),
+                                       self.sided('large_intestine')])])
+        breast = self.finish([self.surf_path([self.pos('LI15'), self.pos('ST15'), self.pos('ST17')], 12)])  # 循膺乳
+        throat = self.finish([self.deep([self.sided('lung'), self.sided('trachea'), self.at('ST12', 22), self.at('LI18', 12)])])
+        return [main, breast, throat]
+
+    def bie_LU(self):
+        main = self.finish([self.deep([self.at('LU1', 12), self.at('GB22', DEEP), self.sided('lung'), self.at('ST12', 22),
+                                       self.sided('larynx'), self.at('LI18', 12)])])
+        colon = self.finish([self.deep([self.sided('lung'), self.sided('large_intestine')])])  # 散之大腸 (testo: 太陽)
+        return [main, colon]
+
+    # ---------------------------------------------------------------------
+    # Jīng jīn (tendino-muscolari): fasce sulla pelle con i nodi (結).
+    # Un percorso è una lista di elementi: codice di un punto, ('mer', canale, [codici]) lungo la linea
+    # del canale, ('x', mm, codice) accanto alla linea mediana, ('xo', codice) il punto dell'altro lato,
+    # ('mid', a, b, t) un punto tra due punti. Ogni funzione restituisce ([(percorso, larghezza)], [nodi]).
+    # ---------------------------------------------------------------------
+    def item_pos(self, it):
+        if isinstance(it, str):
+            return self.pos(it)
+        if it[0] == 'x':
+            return self.x_at(it[1], it[2])
+        if it[0] == 'xo':
+            return self.P[f"{it[1]}_{'R' if self.side == 'L' else 'L'}"]
+        if it[0] == 'mid':
+            return lerp(self.pos(it[1]), self.pos(it[2]), it[3])
+        raise ValueError(it)
+
+    def band_center(self, items):
+        out, prev = [], None
+        for it in items:
+            if isinstance(it, tuple) and it[0] == 'mer':
+                codes = it[2]
+                if prev is not None:
+                    out += self.surf(prev, self.pos(codes[0]), -JIN_LIFT)[1:]
+                out += self.mer(it[1], codes, -JIN_LIFT - LIFT)[1 if out else 0:]
+                prev = self.pos(codes[-1])
+            else:
+                p = self.item_pos(it)
+                out += self.surf(prev, p, -JIN_LIFT)[1:] if prev is not None else [self.skin.under(p, -JIN_LIFT)]
+                prev = p
+        return out
+
+    def band(self, items, width):
+        """Fascia: per ogni campione, bordo sinistro, centro e bordo destro sulla pelle (9 numeri, mm)."""
+        P, N = [], []
+        for p, n in self.band_center(items):
+            if P and dist(P[-1], p) < 0.5:
+                continue
+            P.append(p)
+            N.append(n)
+        for _ in range(4):
+            P = [P[0]] + [lerp(P[i], lerp(P[i - 1], P[i + 1], 0.5), 0.5) for i in range(1, len(P) - 1)] + [P[-1]]
+        # ricampionamento, con la normale del campione originale più vicino
+        R, RN, acc = [P[0]], [N[0]], 0.0
+        for i in range(len(P) - 1):
+            a, b = P[i], P[i + 1]
+            d = dist(a, b)
+            while acc + d >= JIN_STEP:
+                a = lerp(a, b, (JIN_STEP - acc) / d)
+                R.append(a)
+                RN.append(N[i])
+                d = dist(a, b)
+                acc = 0.0
+            acc += d
+        if dist(R[-1], P[-1]) > 2:
+            R.append(P[-1])
+            RN.append(N[-1])
+        C = [self.skin.under(add(p, mul(n, 15)), -JIN_LIFT, ndir=n) for p, n in zip(R, RN)]
+        total = sum(dist(C[i][0], C[i + 1][0]) for i in range(len(C) - 1)) or 1.0
+        out, run = [], 0.0
+        for i, (c, n) in enumerate(C):
+            if i:
+                run += dist(C[i - 1][0], c)
+            t = unit(sub(C[min(i + 1, len(C) - 1)][0], C[max(i - 1, 0)][0]))
+            side = unit(cross(t, n))
+            taper = 0.4 + 0.6 * min(1.0, run / (1.5 * width), (total - run) / (1.5 * width))
+            hw = width / 2 * taper
+            edges = [self.skin.under(add(add(c, mul(side, k * hw)), mul(n, 15)), -JIN_LIFT, ndir=n)[0] for k in (-1, 1)]
+            out.append([round(v) for v in (*edges[0], *c, *edges[1])])
+        return out
+
+    def knot(self, it):
+        return [round(v, 1) for v in self.skin.under(self.item_pos(it), -JIN_LIFT - 0.5)[0]]
+
+    def jin_BL(self):
+        return ([([('mer', 'BL', ['BL67', 'BL60', 'BL40'])], 20),                       # piede, malleolo, cavo popliteo
+                 ([('mer', 'BL', ['BL40', 'BL36']), 'BL54', ('mer', 'BL', ['BL30', 'BL10'])], 26),  # natica, ai lati della colonna, nuca
+                 ([('mer', 'BL', ['BL10', 'BL1'])], 14),                                 # occipite, sopra la testa, fronte, naso
+                 (['BL2', 'TE23', 'SI18'], 10),                                          # rete sopra l'occhio, zigomo (頄)
+                 (['BL41', 'SI9', 'LI15'], 18),                                          # dietro l'ascella, spalla (肩髃)
+                 (['HT1', 'ST12', 'GB12'], 16),                                          # ascella, cavo sopraclavicolare, mastoide (完骨)
+                 (['ST12', 'ST6', 'SI18'], 12)],                                         # dal cavo sopraclavicolare allo zigomo
+                ['BL60', 'BL39', 'BL61', 'BL40', 'BL58', 'BL54', 'BL9', 'BL1', 'SI18', 'LI15', 'GB12'])
+
+    def jin_GB(self):
+        return ([([('mer', 'GB', ['GB44', 'GB40', 'GB34'])], 20),
+                 ([('mer', 'GB', ['GB34', 'GB31']), 'ST31'], 20),                        # davanti: sopra 伏兔
+                 (['GB31', 'GB30', 'BL32'], 20),                                         # dietro: sacro (尻)
+                 ([('mer', 'GB', ['GB30', 'GB22']), 'ST17', 'ST12'], 24),               # fianco, ascella, petto, 缺盆
+                 (['ST12', 'GB12', 'GB8', 'ST8', ('x', -8, 'GV20')], 14),                # dietro l'orecchio, angolo della fronte, vertice
+                 (['ST8', 'ST7', 'ST6', 'SI18'], 12),                                    # giù alla mandibola, su allo zigomo
+                 (['SI18', 'GB1'], 10)],                                                 # angolo esterno dell'occhio
+                ['GB40', 'GB34', 'ST31', 'BL32', 'ST12', 'SI18', 'GB1'])
+
+    def jin_ST(self):
+        return ([([('mer', 'ST', ['ST45', 'ST42', 'ST36', 'ST35'])], 20),                # dita, dorso del piede, tibia, ginocchio
+                 (['ST42', 'GB39', 'GB34', 'GB31', 'GB30', 'GB25', 'BL21'], 18),         # perone, anca (髀樞), fianco, colonna
+                 ([('mer', 'ST', ['ST35', 'ST31'])], 22),                                # 伏兔, coscia
+                 (['ST31', 'CV2'], 16),                                                  # genitali (陰器)
+                 (['CV2', ('mer', 'ST', ['ST30', 'ST12'])], 34),                         # si allarga sull'addome fino a 缺盆
+                 ([('mer', 'ST', ['ST12', 'ST9', 'ST5']), 'ST4', 'ST3', 'LI20', 'ST1', 'BL1'], 14),  # collo, bocca, naso, rete sotto l'occhio
+                 (['ST3', 'ST7'], 12)],                                                  # davanti all'orecchio
+                ['ST42', 'GB34', 'GB30', 'ST35', 'ST31', 'CV2', 'ST12', 'LI20', 'ST7'])
+
+    def jin_SP(self):
+        return ([([('mer', 'SP', ['SP1', 'SP5', 'SP9', 'SP12'])], 20),
+                 (['SP12', 'CV2', ('x', 14, 'CV5'), 'CV8'], 22),                         # genitali, addome, ombelico
+                 (['CV8', 'LR14', 'CV17'], 26)],                                         # costole, petto
+                ['SP5', 'SP9', 'SP12', 'CV2', 'CV8', 'LR14'])
+
+    def jin_KI(self):
+        spine = ['GV1'] + [('x', 12, f'GV{i}') for i in (2, 4, 6, 9, 12, 14, 16)] + ['BL9']
+        return ([([('mer', 'KI', ['KI1', 'KI6', 'KI10'])], 18),                          # pianta, sotto il malleolo, tallone, ginocchio
+                 ([('mer', 'KI', ['KI10', 'KI11']), 'CV2'], 18),                         # coscia interna, genitali
+                 (spine, 16)],                                                           # dentro la colonna (disegnato sopra), occipite
+                ['KI5', 'KI10', 'CV2', 'BL9'])
+
+    def jin_LR(self):
+        return ([([('mer', 'LR', ['LR1', 'LR4', 'LR12']), 'CV2'], 18)],
+                ['LR4', 'LR7', 'CV2'])
+
+    def jin_SI(self):
+        return ([([('mer', 'SI', ['SI1', 'SI5', 'SI8']), 'HT1'], 16),                    # polso, gomito, ascella
+                 ([('mer', 'SI', ['SI9', 'SI15']), 'SI16', 'GB12'], 18),                 # attorno alla scapola, collo, mastoide
+                 (['GB12', 'TE20', 'ST7', 'ST6', 'SI18', 'GB1'], 12)],                   # sopra l'orecchio, mandibola, occhio
+                ['SI5', 'SI8', 'HT1', 'GB12', 'ST6'])
+
+    def jin_TE(self):
+        return ([([('mer', 'TE', ['TE1', 'TE4', 'TE10', 'TE14']), ('mer', 'TE', ['TE14', 'TE16'])], 16),
+                 (['TE16', 'ST6', 'TE21', 'GB1', 'ST8'], 12)],                           # mandibola, davanti all'orecchio, occhio, angolo della fronte
+                ['TE4', 'TE10', 'ST8'])
+
+    def jin_LI(self):
+        return ([([('mer', 'LI', ['LI1', 'LI5', 'LI11', 'LI15'])], 16),
+                 (['LI15', 'SI12', 'SI14', ('x', 14, 'GV12')], 18),                      # attorno alla scapola, ai lati della colonna
+                 ([('mer', 'LI', ['LI15', 'LI18'])], 14),                                # collo
+                 (['LI18', 'ST6', 'SI18'], 12),                                          # guancia, zigomo
+                 (['LI18', 'ST7', 'ST8', ('x', 0, 'GV21'), ('xo', 'ST8'), ('xo', 'ST7'), ('xo', 'ST6')], 12)],  # angolo, testa, mandibola opposta
+                ['LI5', 'LI11', 'LI15', 'SI18'])
+
+    def jin_LU(self):
+        return ([([('mer', 'LU', ['LU11', 'LU10', 'LU9', 'LU5', 'LU3'])], 16),
+                 (['LU3', 'HT1', 'ST12'], 16),                                           # ascella, cavo sopraclavicolare
+                 (['ST12', ('mid', 'LI15', 'LU2', 0.5)], 14),                            # davanti alla spalla
+                 (['ST12', 'LU1', 'ST19', 'LR13'], 22)],                                 # petto, diaframma, coste fluttuanti
+                ['LU10', 'LU5', 'ST12', ('mid', 'LI15', 'LU2', 0.5), 'LU1'])
+
+    def jin_PC(self):
+        return ([([('mer', 'PC', ['PC9', 'PC3', 'PC2']), 'HT1'], 16),
+                 (['HT1', 'GB22', 'LR14'], 22),                                          # davanti lungo il fianco
+                 (['GB22', 'GB25'], 22),                                                 # dietro lungo il fianco
+                 (['PC1', 'CV17', 'CV15'], 20)],                                         # nel petto, al diaframma (臂 = 賁)
+                ['PC3', 'HT1', 'CV15'])
+
+    def jin_HT(self):
+        return ([([('mer', 'HT', ['HT9', 'HT7', 'HT3', 'HT1'])], 16),
+                 (['HT1', ('mid', 'ST17', 'KI23', 0.5), 'CV17'], 20),                    # accanto al seno, centro del petto
+                 (['CV17', ('x', 14, 'CV14'), 'CV8'], 18)],                              # lungo il diaframma (臂 = 賁), ombelico
+                ['HT7', 'HT3', 'CV17'])
+
+
 
 def build():
     b = Builder()
     out = {
-        'dataset': 'Collaterali (luò) per l\'atlante 3D — derivato da Acu361 1.0.1',
+        'dataset': 'Canali collaterali (luò, jīng bié, jīng jīn) per l\'atlante 3D — derivato da Acu361 1.0.1',
         'license': 'CC-BY-SA-4.0',
-        'description': 'Percorsi interni dei 15 luò secondo il Língshū, cap. 10. Interpretazione geometrica: '
-                       'i percorsi corrono qualche millimetro sotto la pelle o fino agli organi nominati dal testo. '
-                       'Luò trasversale: dal punto luò al punto yuán del canale accoppiato.',
+        'description': 'Percorsi dei canali collaterali secondo il Língshū (cap. 10 luò, cap. 11 jīng bié, cap. 13 jīng jīn). '
+                       'Interpretazione geometrica: luò e jīng bié corrono sotto la pelle o fino agli organi nominati dal testo, '
+                       'i jīng jīn sono fasce sulla pelle. Luò trasversale: dal punto luò al punto yuán del canale accoppiato.',
         'source': SOURCE,
+        'source_jing_jin': SOURCE_JIN,
         'frame': 'come data/points.json (mm, +x sinistra del corpo, +y in alto, +z davanti)',
         'fields': {
             'luo_long': 'luò longitudinale: from = punti di partenza, text_zh = testo del percorso, lines = polilinee per lato (L, R; M per le linee mediane)',
             'luo_trans': 'luò trasversale: from = punto luò, to = punto yuán del canale accoppiato',
             'contacts': 'punti di altri canali toccati dal percorso',
+            'jing_bie': 'divergente (Língshū cap. 11): from = dove si stacca, to = dove si unisce al canale yang della coppia',
+            'jing_jin': 'tendino-muscolare (Língshū cap. 13): bands = fasce per lato, ogni campione [sx x,y,z, centro x,y,z, dx x,y,z] in mm; knots = nodi (結)',
         },
         'meridians': {},
     }
@@ -488,8 +851,27 @@ def build():
                 lines[side] = fn() if fn else b.trans(luo, yuan)
             entry['luo_trans'] = {'from': luo, 'to': yuan, 'contacts': CONTACTS_TRANS.get(m, []) + [yuan],
                                   'text_zh': TEXT[m], 'lines': lines}
+        if m in BIE:
+            frm, to, contacts = BIE[m]
+            lines = {}
+            for side in ('L', 'R'):
+                b.side = side
+                lines[side] = getattr(b, f'bie_{m}')()
+            entry['jing_bie'] = {'from': frm, **({'to': to} if to else {}), 'contacts': contacts,
+                                 'text_zh': TEXT_BIE[m], 'lines': lines}
+        if m in JIN_FROM:
+            bands, knots, contacts = {}, {}, []
+            for side in ('L', 'R'):
+                b.side = side
+                spec, kn = getattr(b, f'jin_{m}')()
+                bands[side] = [b.band(items, w) for items, w in spec]
+                knots[side] = [b.knot(k) for k in kn]
+                if side == 'L':  # punti di altri canali dove la fascia si annoda o che il testo nomina
+                    contacts = [k for k in kn if isinstance(k, str) and not k.startswith(m)]
+            entry['jing_jin'] = {'from': JIN_FROM[m], 'contacts': contacts, 'text_zh': TEXT_JIN[m],
+                                 'bands': bands, 'knots': knots}
         out['meridians'][m] = entry
-        n = sum(len(pl) for e in entry.values() for side in e['lines'].values() for pl in side)
+        n = sum(len(pl) for e in entry.values() for side in e.get('lines', e.get('bands', {})).values() for pl in side)
         print(f'{m}: {", ".join(entry)} — {n} campioni', flush=True)
     path = os.path.join(DATA, 'collaterals.json')
     with open(path, 'w', encoding='utf-8') as f:
