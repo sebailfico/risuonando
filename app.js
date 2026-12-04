@@ -664,6 +664,7 @@ $('resetBtn').addEventListener('click', () => {
   closePanels();
   closeSearch(true);
   S.hidden.clear();
+  S.collOn.clear(); // anche i canali secondari tornano spenti
   applyVisibility();
   if (S.selected) deselect();
   goView('front');
@@ -671,15 +672,13 @@ $('resetBtn').addEventListener('click', () => {
 $('infoBtn').addEventListener('click', () => $('credits').showModal());
 
 // ---------------------------------------------------------------------------
-// Canali collaterali: compaiono quando si guarda un solo canale
+// Canali secondari (collaterali): valgono per tutti i canali in vista; il riquadro è sempre presente
 // ---------------------------------------------------------------------------
 const collMeshes = new Map(); // "LU:luo_long" -> LineSegments2 (o gruppo fasce + nodi per i jīng jīn)
 const knotGeo = new THREE.SphereGeometry(3.2, 14, 10);
 
-function focusedMeridian() {
-  const on = MERIDIANS.filter((m) => !S.hidden.has(m.code));
-  return on.length === 1 ? on[0].code : null;
-}
+const visibleMeridians = () => MERIDIANS.filter((m) => !S.hidden.has(m.code)).map((m) => m.code);
+const MULTI_DETAIL = 4; // con più canali in vista, i punti d'origine e d'arrivo si elencano fino a 4 canali
 
 // jīng jīn: fasce sulla pelle (ogni campione ha bordo sinistro, centro e bordo destro) e nodi (結) alle articolazioni
 function bandMesh(d, type) {
@@ -739,17 +738,27 @@ function collMesh(code, type) {
 }
 
 function updateCollaterals() {
-  const code = focusedMeridian();
-  const entry = code && S.collData?.meridians?.[code];
-  const avail = entry ? COLL_TYPES.filter((ct) => entry[ct.key]) : [];
+  const vis = visibleMeridians();
+  const data = S.collData?.meridians || {};
+  const chans = vis.filter((c) => data[c]);
+  const avail = COLL_TYPES.filter((ct) => chans.some((c) => data[c][ct.key]));
   const on = avail.filter((ct) => S.collOn.has(ct.key));
   for (const mesh of collMeshes.values()) mesh.visible = false;
-  for (const ct of on) collMesh(code, ct).visible = true;
-  S.contacts = new Set(on.flatMap((ct) => contactsOf(entry[ct.key], code)));
+  const contacts = new Set();
+  for (const ct of on) {
+    for (const c of chans) {
+      const d = data[c][ct.key];
+      if (!d) continue;
+      collMesh(c, ct).visible = true;
+      for (const x of contactsOf(d, c)) contacts.add(x);
+    }
+  }
+  S.contacts = contacts;
   refreshPoints();
-  setMainDark(on.length ? code : null);
+  // il principale diventa nero solo se è uno: con più canali ognuno tiene il suo colore, per riconoscerli
+  setMainDark(on.length && vis.length === 1 ? vis[0] : null);
   autoSkin(on.some((ct) => ct.internal));
-  renderCollPanel(entry, avail, on.length > 0);
+  renderCollPanel(chans, avail, on);
   requestRender();
 }
 
@@ -777,35 +786,53 @@ function contactsOf(d, code) {
   return [...new Set([...(d.contacts || []), ...(d.to ? [d.to] : [])])].filter((c) => S.byCode.get(c)?.meridian !== code);
 }
 
-function renderCollPanel(entry, avail, anyOn) {
+function renderCollPanel(chans, avail, on) {
   $('collPanel').hidden = !avail.length;
   document.body.classList.toggle('has-coll', avail.length > 0);
   if (!avail.length) return;
+  const data = S.collData.meridians;
+  const single = chans.length === 1 ? data[chans[0]] : null;
   const ref = (code) => {
     const c = S.byCode.get(code);
     return c ? `<button type="button" class="ref" data-code="${c.code}">${esc(codeMain(c))}</button>` : esc(code);
   };
-  const rows = [];
-  if (anyOn) rows.push(`<li class="legend"><span class="sw" style="background:${MAIN_DARK}"></span>${esc(t('main_channel'))}</li>`);
-  for (const ct of avail) {
-    const d = entry[ct.key];
+  const route = (d) => {
     const from = [].concat(d.from).map(ref).join(' ');
-    rows.push(`<li><label><input type="checkbox" data-type="${ct.key}" style="accent-color:${ct.color}"${S.collOn.has(ct.key) ? ' checked' : ''}>
+    return d.to ? `${from} → ${ref(d.to)}` : from;
+  };
+  const rows = [];
+  if (single && on.length) rows.push(`<li class="legend"><span class="sw" style="background:${MAIN_DARK}"></span>${esc(t('main_channel'))}</li>`);
+  for (const ct of avail) {
+    const isOn = S.collOn.has(ct.key);
+    rows.push(`<li><label><input type="checkbox" data-type="${ct.key}" style="accent-color:${ct.color}"${isOn ? ' checked' : ''}>
       <span class="sw" style="background:${ct.color}"></span><span>${esc(t(ct.key))}</span></label>
-      <span class="pts">${d.to ? `${from} → ${ref(d.to)}` : from}</span></li>`);
-    const more = S.collOn.has(ct.key) ? (d.contacts || []).filter((c) => c !== d.to) : [];
-    if (more.length) rows.push(`<li class="contacts">${esc(t('touches'))} ${more.map(ref).join(' ')}</li>`);
+      ${single ? `<span class="pts">${route(single[ct.key])}</span>` : ''}</li>`);
+    if (!isOn) continue;
+    if (single) {
+      const d = single[ct.key];
+      const more = (d.contacts || []).filter((c) => c !== d.to);
+      if (more.length) rows.push(`<li class="contacts">${esc(t('touches'))} ${more.map(ref).join(' ')}</li>`);
+    } else if (chans.length <= MULTI_DETAIL) {
+      // più canali: da dove parte e dove arriva quello di ciascuno (es. P7 → IC4 · IC6 → P9)
+      const parts = chans.filter((c) => data[c][ct.key]).map((c) => `<span class="route">${route(data[c][ct.key])}</span>`);
+      rows.push(`<li class="contacts">${parts.join(' ')}</li>`);
+    }
   }
   $('collList').innerHTML = rows.join('');
-  // testo classico di ogni tipo (luò longitudinale e trasversale hanno lo stesso passo)
+  // testo classico di ogni tipo, solo con un canale (luò longitudinale e trasversale hanno lo stesso passo)
   const texts = new Map();
-  for (const ct of avail) {
-    const zh = entry[ct.key].text_zh;
+  for (const ct of single ? avail : []) {
+    const zh = single[ct.key].text_zh;
     if (zh) texts.set(zh, [...(texts.get(zh) || []), t(ct.key)]);
   }
   $('collTexts').innerHTML = [...texts].map(([zh, labels]) => `<h4>${esc(labels.join(' · '))}</h4><p lang="zh">${esc(zh)}</p>`).join('');
   $('collText').hidden = !texts.size;
 }
+// il riquadro si chiude sul titolo, per lasciare spazio al corpo
+$('collToggle').addEventListener('click', () => {
+  const open = $('collPanel').classList.toggle('collapsed') === false;
+  $('collToggle').setAttribute('aria-expanded', String(open));
+});
 $('collList').addEventListener('change', (e) => {
   const k = e.target.dataset?.type;
   if (!k) return;

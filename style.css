@@ -186,6 +186,15 @@ button { font: inherit; color: inherit; }
 }
 @media (min-width: 760px) { .coll { top: calc(var(--edge) + var(--safe-top)); max-height: calc(100vh - 2 * var(--edge)); } }
 .coll h2 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.coll h2 button {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+  border: 0; padding: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
+}
+.coll h2 .chev { flex: none; transition: transform .2s; }
+.coll.collapsed h2 { margin: 0; }
+.coll.collapsed h2 .chev { transform: rotate(180deg); }
+.coll.collapsed .coll-list, .coll.collapsed .coll-text, .coll.collapsed .coll-note { display: none; }
+.coll-list .route { white-space: nowrap; margin-right: 6px; }
 .coll-list { list-style: none; margin: 0; padding: 0; }
 .coll-list li { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 14.5px; }
 .coll-list label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
