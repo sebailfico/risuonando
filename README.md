@@ -19,10 +19,11 @@ Funziona nel browser, anche su telefono, senza installare niente e senza passagg
   tendino-muscolare (jīng jīn), luò trasversale e longitudinale, profondo (jīng bié).
   Luò e profondi corrono dentro il corpo: accendendoli la pelle diventa semitrasparente da sola;
   il canale principale diventa nero. Il pannello mostra anche i testi classici.
-- Sul telefono la scheda del punto è compatta e, quando si guarda un solo canale,
-  le caselle dei canali secondari stanno accanto alla scheda.
+- Sul telefono la scheda del punto è compatta e sta in basso a sinistra; i canali secondari
+  stanno in basso a destra, allineati alla scheda.
 - Viste rapide (davanti, dietro, lati) e pelle trasparente.
-- Scheda del punto con il punto precedente e successivo del canale.
+- Scheda del punto con il punto precedente e successivo del canale; in cima sigla, pinyin con i toni e cinese
+  sulla stessa riga («R27 Shūfǔ 俞府»).
 - Link diretto a un punto: `…/index.html#ST36` (o `#ST36_L` / `#ST36_R` per scegliere il lato).
 
 ## Canali secondari
@@ -62,15 +63,16 @@ elencati in `contacts`) restano visibili e selezionabili senza uscire dal canale
 index.html        pagina
 style.css         aspetto
 app.js            visore 3D (three.js da CDN), ricerca, lingue
-tools/            script di servizio (testi classici da Wikisource, percorsi dei canali secondari)
+tools/            script di servizio (testi classici da Wikisource, percorsi dei canali secondari, pinyin)
 lang/             traduzioni (un file per lingua)
   index.json      elenco delle lingue disponibili
   it.json, en.json
-data/             dati Acu361 (CC BY-SA 4.0) — non modificati, più collaterals.json
+data/             dati Acu361 (CC BY-SA 4.0) — non modificati, più collaterals.json e pinyin.json
   points.json     posizioni dei 670 punti
   meridians.json  linee dei 14 canali
   skin.glb        superficie del corpo
   garment.glb     telo sul bacino
+  pinyin.json     nomi dei punti in pinyin con i toni
   collaterals.json  percorsi dei canali secondari: luò, profondi, tendino-muscolari (derivato, CC BY-SA 4.0)
 ```
 
@@ -142,6 +144,9 @@ poi apri <http://localhost:8000>.
   (testo di pubblico dominio, Wikisource: [cap. 10–11](https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E4%B8%89%E5%8D%B7),
   [cap. 13](https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E5%9B%9B%E5%8D%B7)),
   sulla pelle e sugli organi del modello Acu361: dato derivato, quindi anch'esso CC BY-SA 4.0.
+- Pinyin con i toni (`data/pinyin.json`): scritto per questo atlante da `tools/build_pinyin.py`, che assegna a ogni
+  carattere la lettura usata nei nomi dei punti (俞 shū, 少 shào, 曲 qū…) e la confronta con il pinyin di Acu361.
+  Corregge due refusi di Acu361: KI23 Shénfēng (non «Shengfeng») e BL32 Cìliáo (non «Chiliao»).
 - Codici e nomenclatura dei punti: *WHO Standard Acupuncture Point Locations in the Western Pacific Region* (2008).
 - [three.js](https://threejs.org), MIT.
 

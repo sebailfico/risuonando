@@ -94,7 +94,6 @@ const localCode = (c) => {
 // codice da mostrare nella lingua scelta: la sigla locale è il codice principale (C3),
 // il codice WHO (HT3) resta come riferimento secondario; dove non c'è sigla locale si usa il WHO
 const codeMain = (c) => localCode(c) || c.code;
-const codeWho = (c) => (localCode(c) ? c.code : '');
 const pointText = (code) => S.T.points?.[code] || {};
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
@@ -372,13 +371,14 @@ function flyToPoint(p) {
 // ---------------------------------------------------------------------------
 // Costruzione di punti e canali
 // ---------------------------------------------------------------------------
-function buildPoints(data) {
+function buildPoints(data, tones) {
   for (const raw of data.points) {
     const p = { ...raw, v: new THREE.Vector3(...raw.pos) };
     S.points.push(p);
     S.byId.set(p.id, p);
     if (!S.byCode.has(p.code)) {
       const c = { code: p.code, meridian: p.meridian, index: p.index, name_pinyin: p.name_pinyin, name_zh: p.name_zh, sides: [] };
+      c.pinyin = tones?.[p.code] || p.name_pinyin; // con i segni dei toni (data/pinyin.json)
       S.byCode.set(p.code, c);
       S.codes.push(c);
     }
@@ -508,8 +508,7 @@ canvas.addEventListener('pointermove', (e) => {
   const p = pickAt(e.clientX, e.clientY, 12);
   if (!p) { tip.hidden = true; canvas.style.cursor = ''; return; }
   const c = S.byCode.get(p.code);
-  const who = codeWho(c);
-  tip.textContent = `${codeMain(c)}${who ? ' · ' + who : ''} — ${pointText(p.code).name || p.name_pinyin}`;
+  tip.textContent = `${codeMain(c)} — ${pointText(p.code).name || c.pinyin}`;
   tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px';
   tip.hidden = false; canvas.style.cursor = 'pointer';
 });
@@ -571,10 +570,9 @@ function renderCard() {
   if (!c) return;
   const color = MER.get(c.meridian).color;
   const txt = pointText(c.code);
-  const who = codeWho(c);
   $('cardBar').style.background = color;
-  $('cardCode').innerHTML = esc(codeMain(c)) + (who ? `<span class="alt">${esc(who)}</span>` : '');
-  $('cardNames').innerHTML = `${esc(c.name_pinyin)}<span class="zh" lang="zh">${esc(c.name_zh)}</span>`;
+  // sigla, pinyin e cinese sulla stessa riga: «R27 Shūfǔ 俞府»
+  $('cardCode').innerHTML = `${esc(codeMain(c))}<span class="py">${esc(c.pinyin)}</span><span class="zh" lang="zh">${esc(c.name_zh)}</span>`;
   $('cardLocalName').textContent = txt.name || '';
   $('cardMeridian').innerHTML = `<i style="background:${color}"></i>${esc(merName(c.meridian))}`;
   $('cardMeridian').title = t('only_this');
@@ -838,7 +836,7 @@ function buildSearchIndex() {
   }
   searchIndex = S.codes.map((c) => ({
     c,
-    pinyin: norm(c.name_pinyin),
+    pinyin: norm(c.pinyin), // senza toni: «shufu» trova Shūfǔ
     zh: c.name_zh,
     local: norm(pointText(c.code).name),
   }));
@@ -912,10 +910,10 @@ function renderResults() {
         <span class="txt"><span class="code">${esc(merName(r.code))} <span class="alt">${esc(merAbbr(r.code))}</span></span>
         <span class="sub">${esc(t('show_meridian'))} · ${esc(t('points_count', { n }))}</span></span>`;
     } else {
-      const c = S.byCode.get(r.code), who = codeWho(c), local = pointText(c.code).name;
+      const c = S.byCode.get(r.code), local = pointText(c.code).name;
       li.innerHTML = `<span class="dot" style="background:${MER.get(c.meridian).color}"></span>
-        <span class="code">${esc(codeMain(c))}${who ? `<span class="alt">${esc(who)}</span>` : ''}</span>
-        <span class="txt"><span>${esc(c.name_pinyin)} <span lang="zh">${esc(c.name_zh)}</span></span>
+        <span class="code">${esc(codeMain(c))}</span>
+        <span class="txt"><span>${esc(c.pinyin)} <span lang="zh">${esc(c.name_zh)}</span></span>
         ${local ? `<span class="sub">${esc(local)}</span>` : ''}</span>`;
     }
     li.addEventListener('pointerdown', (e) => e.preventDefault()); // non perdere il focus prima del clic
@@ -1021,11 +1019,12 @@ async function main() {
 
   // i collaterali (facoltativi) arrivano dopo, senza ritardare la comparsa del corpo
   const collaterals = fetchJSON('data/collaterals.json').catch((e) => { console.warn(e); return null; });
-  const [points, meridians, skinBuf, garmentBuf] = await Promise.all([
+  const [points, meridians, skinBuf, garmentBuf, pinyin] = await Promise.all([
     fetchJSON('data/points.json'),
     fetchJSON('data/meridians.json'),
     fetchBin('data/skin.glb'),
     fetchBin('data/garment.glb'),
+    fetchJSON('data/pinyin.json').catch((e) => { console.warn(e); return null; }), // facoltativo
   ]);
   const skin = parseGLB(skinBuf);
   fixWinding(skin);
@@ -1037,7 +1036,7 @@ async function main() {
   skinInside = new THREE.Mesh(skinMesh.geometry, skinInsideMat);
   scene.add(skinMesh, skinInside, garmentMesh);
 
-  buildPoints(points);
+  buildPoints(points, pinyin?.names);
   buildLines(meridians);
   buildSearchIndex();
   collaterals.then((c) => { S.collData = c; updateCollaterals(); });

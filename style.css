@@ -134,10 +134,12 @@ button { font: inherit; color: inherit; }
 }
 .card-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: var(--radius) 0 0 var(--radius); }
 .card .close { position: absolute; top: 8px; right: 8px; }
-.card h2 { margin: 0 34px 2px 0; font-size: 24px; letter-spacing: .01em; }
-.card h2 .alt { font-size: 15px; color: var(--muted); font-weight: 500; margin-left: 6px; }
-.card .names { margin: 0; font-size: 17px; }
-.card .names .zh { margin-left: 8px; font-size: 19px; }
+.card h2 {
+  margin: 0 34px 2px 0; font-size: 24px; letter-spacing: .01em;
+  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 9px;
+}
+.card h2 .py { font-size: 18px; font-weight: 500; }
+.card h2 .zh { font-size: 19px; font-weight: 500; margin-left: -3px; }
 .card .local-name { margin: 2px 0 0; color: var(--muted); font-style: italic; }
 .card .local-name:empty { display: none; }
 .card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 14px; color: var(--muted); }
@@ -158,22 +160,22 @@ button { font: inherit; color: inherit; }
 .card-text .source { margin-top: 8px; font-size: 12px; color: var(--muted); }
 .card-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .card-nav .text-btn { font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) {
-  /* scheda compatta sul telefono */
-  .card { left: 0; right: 0; bottom: 0; width: 100%; border-radius: var(--radius) var(--radius) 0 0;
-          padding: 10px 12px calc(8px + var(--safe-bottom)); max-height: 36vh; }
-  .card-bar { border-radius: var(--radius) 0 0 0; }
-  .card .close { top: 4px; right: 4px; }
-  .card h2 { font-size: 19px; }
-  .card h2 .alt { font-size: 13px; }
-  .card .names { font-size: 15px; }
-  .card .names .zh { font-size: 16px; }
-  .card .meta { margin-top: 6px; gap: 6px; font-size: 13px; }
-  .chip { padding: 3px 8px; font-size: 12.5px; }
-  .card-text { font-size: 13.5px; line-height: 1.4; }
-  .card-text h3 { margin-top: 8px; }
-  .card-nav { margin-top: 8px; }
-  .card-nav .text-btn { padding: 5px 9px; font-size: 13px; }
+@media (max-width: 759px) {
+  /* telefono: scheda compatta in basso a sinistra (i canali secondari stanno in basso a destra) */
+  .card { left: var(--edge); bottom: calc(var(--edge) + var(--safe-bottom)); width: min(290px, calc(100vw - 2 * var(--edge)));
+          padding: 8px 11px 8px 13px; max-height: 34vh; }
+  .card .close { top: 3px; right: 3px; width: 28px; height: 28px; }
+  .card h2 { font-size: 17px; column-gap: 7px; margin-right: 26px; }
+  .card h2 .py { font-size: 14px; }
+  .card h2 .zh { font-size: 15px; margin-left: -2px; }
+  .card .local-name { font-size: 13px; }
+  .card .meta { margin-top: 5px; gap: 6px; font-size: 12px; }
+  .chip { padding: 2px 8px; font-size: 12px; gap: 5px; }
+  .card-text { font-size: 12.5px; line-height: 1.38; }
+  .card-text h3 { margin-top: 6px; font-size: 10.5px; }
+  .card-text .source { margin-top: 5px; font-size: 11px; }
+  .card-nav { margin-top: 6px; }
+  .card-nav .text-btn { padding: 3px 8px; font-size: 12px; border-radius: 8px; }
 }
 
 /* ---------- canali collaterali ---------- */
@@ -199,21 +201,29 @@ button { font: inherit; color: inherit; }
 .coll-text p[lang="zh"] { font-size: 15px; }
 .coll-text h4 { margin: 8px 0 0; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .coll-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.35; }
-@media (max-width: 560px) {
-  .coll { width: min(236px, calc(100vw - 2 * var(--edge))); padding: 8px 10px; }
-  .coll-note { display: none; }
-  /* con la scheda aperta, le caselle dei collaterali stanno accanto alla scheda, in basso a destra */
-  body.has-card .coll {
-    top: auto; bottom: 0; right: 0; width: 164px; max-height: 36vh;
-    border-radius: 0 var(--radius) 0 0; padding: 8px 8px calc(8px + var(--safe-bottom));
+@media (max-width: 759px) {
+  /* telefono: canali secondari in basso a destra, allineati alla scheda del punto che sta a sinistra */
+  .coll {
+    top: auto; bottom: calc(var(--edge) + var(--safe-bottom)); width: min(240px, calc(100vw - 2 * var(--edge)));
+    max-height: calc(100vh - 3 * var(--edge) - var(--btn) - var(--safe-top) - var(--safe-bottom)); padding: 8px 10px;
   }
-  body.has-card .coll h2 { font-size: 10.5px; }
+  .coll-list li { font-size: 13.5px; padding: 3px 0; }
+  .coll-list li.contacts { font-size: 12px; }
+  .coll-list .pts { font-size: 12px; }
+  .coll-note { font-size: 11px; }
+}
+@media (max-width: 560px) {
+  .coll-note { display: none; }
+  /* con la scheda aperta restano solo le caselle, strette, e la scheda prende il resto della riga */
+  body.has-card .coll { width: 146px; max-height: 34vh; padding: 7px 8px; }
+  body.has-card .coll h2 { font-size: 10px; }
   body.has-card .coll .pts, body.has-card .coll li.contacts, body.has-card .coll .legend,
   body.has-card .coll-text { display: none; }
-  body.has-card .coll-list li { font-size: 13px; padding: 5px 0; }
+  body.has-card .coll-list li { font-size: 12.5px; padding: 4px 0; }
   body.has-card .coll-list label { gap: 6px; }
-  body.has-card .coll-list .sw { width: 10px; }
-  body.has-card.has-coll .card { right: auto; width: calc(100% - 164px); border-radius: var(--radius) 0 0 0; }
+  body.has-card .coll-list input { width: 15px; height: 15px; }
+  body.has-card .coll-list .sw { width: 9px; }
+  body.has-card.has-coll .card { width: calc(100vw - 3 * var(--edge) - 146px); }
 }
 
 /* ---------- tooltip ---------- */
