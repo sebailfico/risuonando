@@ -41,6 +41,9 @@ Corrono qualche millimetro sotto la pelle lungo il canale e raggiungono gli orga
 degli organi di Acu361. Il luò trasversale va dal punto luò al punto yuán del canale accoppiato.
 Vanno verificati da chi conosce la materia.
 
+I punti di altri canali toccati da un luò acceso (il punto yuán del trasversale e i punti su cui è ancorato
+il longitudinale, elencati in `contacts`) restano visibili e selezionabili senza uscire dal canale in vista.
+
 ## Struttura
 
 ```

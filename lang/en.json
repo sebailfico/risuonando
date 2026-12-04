@@ -45,7 +45,8 @@
     "luo_trans": "Transverse luo",
     "classic_text": "Classical text",
     "coll_note": "Internal pathways reconstructed from the Lingshu (ch. 10): an interpretation, to be checked against a reference text.",
-    "credits_lingshu": "ch. 10: public-domain text from which the luo pathways are reconstructed."
+    "credits_lingshu": "ch. 10: public-domain text from which the luo pathways are reconstructed.",
+    "touches": "Also touches"
   },
   "meridians": {
     "LU": {

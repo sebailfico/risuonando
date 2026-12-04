@@ -58,6 +58,21 @@ LUO = {
     'CV': ('CV15', None), 'GV': ('GV1', None),
 }
 
+# Punti di altri canali toccati dai percorsi (oltre al punto yuán del luò trasversale): quelli su cui
+# il percorso è ancorato. Nell'atlante restano visibili e selezionabili anche quando si guarda un solo canale.
+CONTACTS_LONG = {
+    'LU': ['PC8'],                                   # 直入掌中: centro del palmo
+    'LI': ['ST6'],                                   # 曲頰: angolo della mandibola
+    'ST': ['BL7', 'BL10'],                           # 上絡頭項: testa e nuca
+    'SP': ['ST18', 'LR14', 'LR13', 'GB25', 'GB22'],  # 布胸脇: il grande luò sul torace e sui fianchi
+    'SI': ['LI15'],                                  # 絡肩髃
+    'KI': ['BL23'],                                  # 外貫腰脊: colonna lombare
+    'TE': ['LU2', 'CV17'],                           # 注胸中: davanti alla spalla, centro del petto
+    'CV': ['ST27', 'SP15'],                          # 散於腹
+    'GV': ['BL44', 'BL7', 'GB17'],                   # 別走太陽 (scapole), 散頭上
+}
+CONTACTS_TRANS = {'KI': ['BL61']}                    # 繞跟: il trasversale gira dietro il calcagno
+
 # Reperi interni (mm, sistema di Acu361: +x verso la sinistra del corpo, +y in alto, +z davanti).
 # Centri dei modelli degli organi (livello "organ" di Acu361); quelli "di lato" sono del lato sinistro
 # e si specchiano per il destro.
@@ -447,6 +462,7 @@ def build():
         'fields': {
             'luo_long': 'luò longitudinale: from = punti di partenza, text_zh = testo del percorso, lines = polilinee per lato (L, R; M per le linee mediane)',
             'luo_trans': 'luò trasversale: from = punto luò, to = punto yuán del canale accoppiato',
+            'contacts': 'punti di altri canali toccati dal percorso',
         },
         'meridians': {},
     }
@@ -462,14 +478,16 @@ def build():
                 for side in ('L', 'R'):
                     b.side = side
                     lines[side] = long_fn()
-            entry['luo_long'] = {'from': [luo] + (['SP21'] if m == 'SP' else []), 'text_zh': TEXT[m], 'lines': lines}
+            entry['luo_long'] = {'from': [luo] + (['SP21'] if m == 'SP' else []), 'contacts': CONTACTS_LONG.get(m, []),
+                                 'text_zh': TEXT[m], 'lines': lines}
         if yuan:
             lines = {}
             for side in ('L', 'R'):
                 b.side = side
                 fn = getattr(b, f'trans_{m}', None)
                 lines[side] = fn() if fn else b.trans(luo, yuan)
-            entry['luo_trans'] = {'from': luo, 'to': yuan, 'text_zh': TEXT[m], 'lines': lines}
+            entry['luo_trans'] = {'from': luo, 'to': yuan, 'contacts': CONTACTS_TRANS.get(m, []) + [yuan],
+                                  'text_zh': TEXT[m], 'lines': lines}
         out['meridians'][m] = entry
         n = sum(len(pl) for e in entry.values() for side in e['lines'].values() for pl in side)
         print(f'{m}: {", ".join(entry)} — {n} campioni', flush=True)

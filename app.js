@@ -73,6 +73,7 @@ const S = {
   collOn: new Set(),                  // tipi di collaterali accesi (restano scelti cambiando canale)
   autoSkin: false,                    // pelle resa trasparente dai collaterali, non dall'utente
   darkMain: null,                     // canale disegnato in nero
+  contacts: new Set(),                // punti di altri canali toccati dai collaterali accesi: visibili anche se il loro canale è nascosto
 };
 
 // ---------------------------------------------------------------------------
@@ -141,6 +142,28 @@ function smoothSeams(position, normal) {
   for (let i = 0; i < n; i++) {
     const a = sums.get(key(i)), l = Math.hypot(a[0], a[1], a[2]) || 1;
     normal[i * 3] = a[0] / l; normal[i * 3 + 1] = a[1] / l; normal[i * 3 + 2] = a[2] / l;
+  }
+}
+
+// 84 triangoli della pelle hanno il verso opposto agli altri: il disegno li scarta come "retro" e le normali
+// dei vertici vicini ne escono storte, con macchie scure (spalla destra, petto, viso, polsi, caviglie).
+// Qui si girano quei triangoli e si ricalcolano le normali dalle facce (pesate per area).
+function fixWinding({ position: P, normal: N, index: I }) {
+  const acc = new Float32Array(N.length);
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+    const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
+    const vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    if (nx * (N[a] + N[b] + N[c]) + ny * (N[a + 1] + N[b + 1] + N[c + 1]) + nz * (N[a + 2] + N[b + 2] + N[c + 2]) < 0) {
+      const tmp = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = tmp;
+      nx = -nx; ny = -ny; nz = -nz;
+    }
+    for (const v of [a, b, c]) { acc[v] += nx; acc[v + 1] += ny; acc[v + 2] += nz; }
+  }
+  for (let i = 0; i < N.length; i += 3) {
+    const l = Math.hypot(acc[i], acc[i + 1], acc[i + 2]);
+    if (l > 0) { N[i] = acc[i] / l; N[i + 1] = acc[i + 1] / l; N[i + 2] = acc[i + 2] / l; }
   }
 }
 
@@ -244,7 +267,8 @@ function updatePointScale(force) {
   for (const [code, mesh] of pointMeshes) {
     mesh.userData.points.forEach((p, i) => {
       const k = p.code === S.selected ? 1.7 : 1;
-      _s.setScalar(r * k);
+      // di un canale nascosto si vedono solo i punti toccati dai collaterali
+      _s.setScalar(!S.hidden.has(p.meridian) || S.contacts.has(p.code) ? r * k : 0);
       // mezza sfera appoggiata sulla pelle e orientata verso l'esterno: da fuori sembra un pallino,
       // dall'interno (orbite, fessure) non spunta nulla
       if (!p.q) p.q = new THREE.Quaternion().setFromUnitVectors(_up, pointNormal(p));
@@ -395,13 +419,18 @@ function buildLines(data) {
 
 function applyVisibility() {
   for (const m of MERIDIANS) {
-    const on = !S.hidden.has(m.code);
-    if (pointMeshes.get(m.code)) pointMeshes.get(m.code).visible = on;
-    if (lineMeshes.get(m.code)) lineMeshes.get(m.code).visible = on;
+    if (lineMeshes.get(m.code)) lineMeshes.get(m.code).visible = !S.hidden.has(m.code);
   }
   renderMeridianList();
-  updateCollaterals();
+  updateCollaterals(); // aggiorna anche i punti (vedi refreshPoints)
   requestRender();
+}
+
+function refreshPoints() {
+  for (const [code, mesh] of pointMeshes) {
+    mesh.visible = !S.hidden.has(code) || mesh.userData.points.some((p) => S.contacts.has(p.code));
+  }
+  updatePointScale(true);
 }
 
 function setTransparent(on) {
@@ -435,7 +464,7 @@ function pickAt(clientX, clientY, radius = PICK_PX) {
   const x = clientX - rect.left, y = clientY - rect.top, w = rect.width, h = rect.height;
   const cands = [];
   for (const p of S.points) {
-    if (S.hidden.has(p.meridian)) continue;
+    if (S.hidden.has(p.meridian) && !S.contacts.has(p.code)) continue;
     _v.copy(p.v).project(camera);
     if (_v.z > 1 || _v.z < -1) continue;
     const sx = (_v.x + 1) / 2 * w, sy = (1 - _v.y) / 2 * h;
@@ -493,7 +522,8 @@ function select(code, { side = null, fly = true, reveal = true } = {}) {
   const c = S.byCode.get(code);
   if (!c) return;
   S.selected = code;
-  if (reveal && S.hidden.has(c.meridian)) { S.hidden.delete(c.meridian); applyVisibility(); }
+  // un punto toccato dai collaterali si apre senza mostrare tutto il suo canale: si resta sul canale in vista
+  if (reveal && S.hidden.has(c.meridian) && !S.contacts.has(code)) { S.hidden.delete(c.meridian); applyVisibility(); }
 
   // anello attorno a tutti i lati del punto
   highlight.clear();
@@ -667,6 +697,8 @@ function updateCollaterals() {
   const on = avail.filter((ct) => S.collOn.has(ct.key));
   for (const mesh of collMeshes.values()) mesh.visible = false;
   for (const ct of on) collMesh(code, ct).visible = true;
+  S.contacts = new Set(on.flatMap((ct) => contactsOf(entry[ct.key], code)));
+  refreshPoints();
   setMainDark(on.length ? code : null);
   autoSkin(on.some((ct) => ct.internal));
   renderCollPanel(entry, avail, on.length > 0);
@@ -692,6 +724,11 @@ function autoSkin(need) {
   else if (!need && S.autoSkin) { S.autoSkin = false; setTransparent(false); }
 }
 
+// punti di altri canali toccati da un collaterale (compreso il punto d'arrivo del luò trasversale)
+function contactsOf(d, code) {
+  return [...new Set([...(d.contacts || []), ...(d.to ? [d.to] : [])])].filter((c) => S.byCode.get(c)?.meridian !== code);
+}
+
 function renderCollPanel(entry, avail, anyOn) {
   $('collPanel').hidden = !avail.length;
   if (!avail.length) return;
@@ -707,6 +744,8 @@ function renderCollPanel(entry, avail, anyOn) {
     rows.push(`<li><label><input type="checkbox" data-type="${ct.key}"${S.collOn.has(ct.key) ? ' checked' : ''}>
       <span class="sw" style="background:${ct.color}"></span><span>${esc(t(ct.key))}</span></label>
       <span class="pts">${d.to ? `${from} → ${ref(d.to)}` : from}</span></li>`);
+    const more = S.collOn.has(ct.key) ? (d.contacts || []).filter((c) => c !== d.to) : [];
+    if (more.length) rows.push(`<li class="contacts">${esc(t('touches'))} ${more.map(ref).join(' ')}</li>`);
   }
   $('collList').innerHTML = rows.join('');
   const zh = avail.map((ct) => entry[ct.key].text_zh).find(Boolean) || '';
@@ -932,6 +971,7 @@ async function main() {
     fetchJSON('data/collaterals.json').catch((e) => { console.warn(e); return null; }), // facoltativo
   ]);
   const skin = parseGLB(skinBuf);
+  fixWinding(skin);
   smoothSeams(skin.position, skin.normal);
   skinPos = skin.position; skinNrm = skin.normal;
   skinMesh = new THREE.Mesh(makeGeometry(skin, true), skinMat);

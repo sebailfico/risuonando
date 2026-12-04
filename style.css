@@ -178,6 +178,7 @@ button { font: inherit; color: inherit; }
 .coll-list .sw { width: 20px; height: 4px; border-radius: 2px; flex: none; }
 .coll-list .legend { color: var(--muted); font-size: 13.5px; }
 .coll-list .legend .sw { margin-left: 25px; }
+.coll-list li.contacts { display: block; padding: 0 0 5px 25px; font-size: 13px; color: var(--muted); line-height: 1.7; }
 .coll-list .pts { margin-left: auto; white-space: nowrap; font-size: 13px; color: var(--muted); }
 .coll-text { margin-top: 6px; font-size: 13px; }
 .coll-text summary { cursor: pointer; color: var(--muted); }
