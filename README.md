@@ -24,6 +24,7 @@ Funziona nel browser, anche su telefono, senza installare niente e senza passagg
 index.html        pagina
 style.css         aspetto
 app.js            visore 3D (three.js da CDN), ricerca, lingue
+tools/            script di servizio (download dei testi classici da Wikisource)
 lang/             traduzioni (un file per lingua)
   index.json      elenco delle lingue disponibili
   it.json, en.json
@@ -66,6 +67,12 @@ Esempio della parte `points` (tutti i campi sono facoltativi):
 
 Il nome tradotto viene mostrato nella scheda e si può cercare. Se scrivi le localizzazioni,
 usa parole tue: il testo dello standard WHO è protetto da copyright.
+
+Nei testi dei punti, un codice WHO tra graffe diventa un rimando cliccabile, mostrato con la sigla
+della lingua scelta: `"1 cun sotto {LU2}"` appare in italiano come «1 cun sotto **P2**» e porta a quel punto.
+
+Le localizzazioni presenti sono descrizioni scritte per questo atlante seguendo le localizzazioni
+standard dell'OMS (2008), con parole proprie. Per ora coprono il canale del Polmone; vanno verificate su un atlante di riferimento.
 
 ## Provarlo sul computer
 

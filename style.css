@@ -150,6 +150,12 @@ button { font: inherit; color: inherit; }
 .card-text:empty { display: none; }
 .card-text h3 { margin: 12px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .card-text p { margin: 0; white-space: pre-line; }
+.card-text .ref {
+  border: 0; padding: 0 3px; margin: 0 1px; border-radius: 5px; font: inherit; font-weight: 650;
+  background: rgba(44, 79, 168, .10); color: var(--accent); cursor: pointer;
+}
+.card-text .ref:hover { background: rgba(44, 79, 168, .2); }
+.card-text .source { margin-top: 8px; font-size: 12px; color: var(--muted); }
 .card-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .card-nav .text-btn { font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) {

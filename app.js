@@ -503,8 +503,9 @@ function renderCard() {
   $('cardSide').textContent = c.sides.length > 1 ? t('bilateral') : t('midline');
   const parts = [];
   for (const [k, label] of [['location', 'location'], ['notes', 'notes']]) {
-    if (txt[k]) parts.push(`<h3>${esc(t(label))}</h3><p>${esc(txt[k])}</p>`);
+    if (txt[k]) parts.push(`<h3>${esc(t(label))}</h3><p>${richText(txt[k])}</p>`);
   }
+  if (txt.location && S.T.ui?.location_note) parts.push(`<p class="source">${esc(t('location_note'))}</p>`);
   $('cardText').innerHTML = parts.join('');
   const [prev, next] = neighbours(c);
   $('prevBtn').textContent = prev ? `◀ ${codeMain(prev)}` : '◀';
@@ -515,6 +516,18 @@ function renderCard() {
   $('nextBtn').onclick = () => next && select(next.code);
   $('card').hidden = false;
 }
+
+// Testi dei punti: {ST36} diventa un rimando cliccabile, scritto con la sigla della lingua scelta (S36).
+function richText(str) {
+  return esc(str).replace(/\{([A-Z]{2}\d+)\}/g, (m, code) => {
+    const c = S.byCode.get(code);
+    return c ? `<button type="button" class="ref" data-code="${c.code}">${esc(codeMain(c))}</button>` : esc(code);
+  });
+}
+$('cardText').addEventListener('click', (e) => {
+  const b = e.target.closest('.ref');
+  if (b) select(b.dataset.code);
+});
 
 $('cardClose').addEventListener('click', deselect);
 $('cardMeridian').addEventListener('click', () => {

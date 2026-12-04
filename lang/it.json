@@ -36,7 +36,8 @@
     "next": "Punto successivo del canale",
     "credits_acu361": "Dati con licenza CC BY-SA 4.0, codice con licenza MIT.",
     "credits_body": "Modello del corpo:",
-    "credits_three": "libreria per la grafica 3D, licenza MIT."
+    "credits_three": "libreria per la grafica 3D, licenza MIT.",
+    "location_note": "Descrizioni scritte per questo atlante secondo le localizzazioni standard dell'OMS (2008). Verificale sempre su un atlante di riferimento."
   },
   "meridians": {
     "LU": {
@@ -115,5 +116,39 @@
       ]
     }
   },
-  "points": {}
+  "points": {
+    "LU1": {
+      "location": "Torace anteriore, all'altezza del 1° spazio intercostale, 6 cun lateralmente alla linea mediana anteriore; 1 cun sotto {LU2}."
+    },
+    "LU2": {
+      "location": "Nella depressione della fossa sottoclavicolare, medialmente al processo coracoideo, 6 cun lateralmente alla linea mediana anteriore."
+    },
+    "LU3": {
+      "location": "Braccio, lato anterolaterale: lungo il margine laterale del bicipite brachiale, 3 cun sotto la piega ascellare anteriore."
+    },
+    "LU4": {
+      "location": "Braccio, lato anterolaterale: lungo il margine laterale del bicipite brachiale, 4 cun sotto la piega ascellare anteriore (1 cun sotto {LU3})."
+    },
+    "LU5": {
+      "location": "Sulla piega del gomito, nella depressione sul lato radiale del tendine del bicipite brachiale."
+    },
+    "LU6": {
+      "location": "Avambraccio, lato anterolaterale: sulla linea che unisce {LU5} e {LU9}, 7 cun sopra la piega palmare del polso."
+    },
+    "LU7": {
+      "location": "Margine radiale dell'avambraccio, 1,5 cun sopra la piega palmare del polso, appena sopra il processo stiloideo del radio, tra i tendini dell'abduttore lungo e dell'estensore breve del pollice."
+    },
+    "LU8": {
+      "location": "Avambraccio, lato anterolaterale: 1 cun sopra la piega palmare del polso, tra il processo stiloideo del radio e l'arteria radiale."
+    },
+    "LU9": {
+      "location": "Sulla piega palmare del polso, tra il processo stiloideo del radio e lo scafoide, nella depressione sul lato ulnare del tendine dell'abduttore lungo del pollice."
+    },
+    "LU10": {
+      "location": "Eminenza tenar: sul lato radiale del 1° metacarpo, a metà della sua lunghezza, al confine tra la pelle del palmo e quella del dorso."
+    },
+    "LU11": {
+      "location": "Pollice, lato radiale della falange distale: 0,1 cun prossimalmente e lateralmente all'angolo radiale dell'unghia."
+    }
+  }
 }

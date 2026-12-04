@@ -36,7 +36,8 @@
     "next": "Next point on the meridian",
     "credits_acu361": "Data licensed CC BY-SA 4.0, code licensed MIT.",
     "credits_body": "Body model:",
-    "credits_three": "3D graphics library, MIT licence."
+    "credits_three": "3D graphics library, MIT licence.",
+    "location_note": "Descriptions written for this atlas following the WHO standard locations (2008). Always check them against a reference atlas."
   },
   "meridians": {
     "LU": {
@@ -96,5 +97,39 @@
       "abbr": "CV"
     }
   },
-  "points": {}
+  "points": {
+    "LU1": {
+      "location": "Anterior chest, level with the 1st intercostal space, 6 cun lateral to the anterior midline; 1 cun below {LU2}."
+    },
+    "LU2": {
+      "location": "In the hollow of the infraclavicular fossa, medial to the coracoid process, 6 cun lateral to the anterior midline."
+    },
+    "LU3": {
+      "location": "Anterolateral upper arm: along the lateral edge of biceps brachii, 3 cun below the anterior axillary fold."
+    },
+    "LU4": {
+      "location": "Anterolateral upper arm: along the lateral edge of biceps brachii, 4 cun below the anterior axillary fold (1 cun below {LU3})."
+    },
+    "LU5": {
+      "location": "On the elbow crease, in the hollow on the radial side of the biceps brachii tendon."
+    },
+    "LU6": {
+      "location": "Anterolateral forearm: on the line joining {LU5} and {LU9}, 7 cun above the palmar wrist crease."
+    },
+    "LU7": {
+      "location": "Radial edge of the forearm, 1.5 cun above the palmar wrist crease, just above the radial styloid process, between the tendons of abductor pollicis longus and extensor pollicis brevis."
+    },
+    "LU8": {
+      "location": "Anterolateral forearm: 1 cun above the palmar wrist crease, between the radial styloid process and the radial artery."
+    },
+    "LU9": {
+      "location": "On the palmar wrist crease, between the radial styloid process and the scaphoid, in the hollow on the ulnar side of the abductor pollicis longus tendon."
+    },
+    "LU10": {
+      "location": "Thenar eminence: on the radial side of the 1st metacarpal, halfway along it, where the palm skin meets the skin of the back of the hand."
+    },
+    "LU11": {
+      "location": "Thumb, radial side of the distal phalanx: 0.1 cun proximal and lateral to the radial corner of the nail."
+    }
+  }
 }
