@@ -17,7 +17,7 @@
   </script>
 </head>
 <body>
-  <canvas id="scene" aria-label="3D"></canvas>
+  <canvas id="scene" data-i18n-aria="canvas_label"></canvas>
 
   <!-- barra degli strumenti: in riga in alto sul telefono, in colonna a sinistra su schermo largo -->
   <header class="toolbar">
@@ -99,17 +99,20 @@
 
   <!-- crediti -->
   <dialog id="credits">
-    <form method="dialog"><button class="icon-btn small close" aria-label="×">
+    <form method="dialog"><button class="icon-btn small close" data-i18n-title="close">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     </button></form>
     <h2 data-i18n="credits">Crediti</h2>
     <p data-i18n="credits_intro"></p>
     <ul>
-      <li><a href="https://github.com/Elwyn921/Acu361" target="_blank" rel="noopener">Acu361</a> v1.0.1 — Human Motion &amp; Molecular Health Lab, Purdue University. DOI <a href="https://doi.org/10.5281/zenodo.24448101" target="_blank" rel="noopener">10.5281/zenodo.24448101</a>. Data CC BY-SA 4.0, code MIT.</li>
-      <li>"Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0" — <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy</a></li>
-      <li>"BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan"</li>
-      <li>WHO Standard Acupuncture Point Locations in the Western Pacific Region (2008) — <span data-i18n="credits_who"></span></li>
-      <li><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> — MIT</li>
+      <li><a href="https://github.com/Elwyn921/Acu361" target="_blank" rel="noopener">Acu361</a> v1.0.1 — Human Motion &amp; Molecular Health Lab, Purdue University.
+        DOI <a href="https://doi.org/10.5281/zenodo.24448101" target="_blank" rel="noopener">10.5281/zenodo.24448101</a>.
+        <span data-i18n="credits_acu361"></span></li>
+      <li><span data-i18n="credits_body"></span>
+        "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0" (<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy</a>);
+        "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan".</li>
+      <li><cite>WHO Standard Acupuncture Point Locations in the Western Pacific Region</cite> (2008): <span data-i18n="credits_who"></span></li>
+      <li><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>: <span data-i18n="credits_three"></span></li>
     </ul>
     <p data-i18n="credits_license"></p>
     <p class="muted" data-i18n="disclaimer"></p>

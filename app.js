@@ -75,6 +75,10 @@ const localCode = (c) => {
   const abbr = merAbbr(c.meridian);
   return abbr && abbr !== c.meridian ? `${abbr}${c.index}` : '';
 };
+// codice da mostrare nella lingua scelta: la sigla locale è il codice principale (C3),
+// il codice WHO (HT3) resta come riferimento secondario; dove non c'è sigla locale si usa il WHO
+const codeMain = (c) => localCode(c) || c.code;
+const codeWho = (c) => (localCode(c) ? c.code : '');
 const pointText = (code) => S.T.points?.[code] || {};
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
@@ -138,7 +142,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true, powerPreference: 'high-performance' });
 } catch (e) {
-  $('loadingText').textContent = 'WebGL non disponibile / WebGL not available.';
+  showFatal('webgl_error');
   throw e;
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -428,8 +432,8 @@ canvas.addEventListener('pointermove', (e) => {
   const p = pickAt(e.clientX, e.clientY, 12);
   if (!p) { tip.hidden = true; canvas.style.cursor = ''; return; }
   const c = S.byCode.get(p.code);
-  const alt = localCode(c);
-  tip.textContent = `${p.code}${alt ? ' · ' + alt : ''} — ${pointText(p.code).name || p.name_pinyin}`;
+  const who = codeWho(c);
+  tip.textContent = `${codeMain(c)}${who ? ' · ' + who : ''} — ${pointText(p.code).name || p.name_pinyin}`;
   tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px';
   tip.hidden = false; canvas.style.cursor = 'pointer';
 });
@@ -489,9 +493,9 @@ function renderCard() {
   if (!c) return;
   const color = MER.get(c.meridian).color;
   const txt = pointText(c.code);
-  const alt = localCode(c);
+  const who = codeWho(c);
   $('cardBar').style.background = color;
-  $('cardCode').innerHTML = esc(c.code) + (alt ? `<span class="alt">${esc(alt)}</span>` : '');
+  $('cardCode').innerHTML = esc(codeMain(c)) + (who ? `<span class="alt">${esc(who)}</span>` : '');
   $('cardNames').innerHTML = `${esc(c.name_pinyin)}<span class="zh" lang="zh">${esc(c.name_zh)}</span>`;
   $('cardLocalName').textContent = txt.name || '';
   $('cardMeridian').innerHTML = `<i style="background:${color}"></i>${esc(merName(c.meridian))}`;
@@ -503,9 +507,9 @@ function renderCard() {
   }
   $('cardText').innerHTML = parts.join('');
   const [prev, next] = neighbours(c);
-  // nella lingua scelta: sigla locale (es. DM19), altrimenti il codice WHO
-  $('prevBtn').textContent = prev ? `◀ ${localCode(prev) || prev.code}` : '◀';
-  $('nextBtn').textContent = next ? `${localCode(next) || next.code} ▶` : '▶';
+  $('prevBtn').textContent = prev ? `◀ ${codeMain(prev)}` : '◀';
+  $('nextBtn').textContent = next ? `${codeMain(next)} ▶` : '▶';
+  $('prevBtn').title = t('previous'); $('nextBtn').title = t('next');
   $('prevBtn').disabled = !prev; $('nextBtn').disabled = !next;
   $('prevBtn').onclick = () => prev && select(prev.code);
   $('nextBtn').onclick = () => next && select(next.code);
@@ -590,6 +594,17 @@ function buildSearchIndex() {
   }));
 }
 
+// codice scritto in qualsiasi forma (ST36, S36, E36…) -> punto
+function resolveCode(str) {
+  const m = norm(str).match(/^([a-z]+)(\d+)$/);
+  if (!m) return null;
+  for (const mc of merAliases.get(m[1]) || []) {
+    const c = S.codes.find((x) => x.meridian === mc && String(x.index) === m[2]);
+    if (c) return c;
+  }
+  return null;
+}
+
 function search(qRaw) {
   const q = norm(qRaw);
   if (!q) return [];
@@ -644,12 +659,12 @@ function renderResults() {
       const n = S.codes.filter((c) => c.meridian === r.code).length;
       li.className = 'mer-row';
       li.innerHTML = `<span class="dot" style="background:${MER.get(r.code).color}"></span>
-        <span class="txt"><span class="code">${esc(merName(r.code))} <span class="alt">${esc(r.code)}</span></span>
+        <span class="txt"><span class="code">${esc(merName(r.code))} <span class="alt">${esc(merAbbr(r.code))}</span></span>
         <span class="sub">${esc(t('show_meridian'))} · ${esc(t('points_count', { n }))}</span></span>`;
     } else {
-      const c = S.byCode.get(r.code), alt = localCode(c), local = pointText(c.code).name;
+      const c = S.byCode.get(r.code), who = codeWho(c), local = pointText(c.code).name;
       li.innerHTML = `<span class="dot" style="background:${MER.get(c.meridian).color}"></span>
-        <span class="code">${esc(c.code)}${alt ? `<span class="alt">${esc(alt)}</span>` : ''}</span>
+        <span class="code">${esc(codeMain(c))}${who ? `<span class="alt">${esc(who)}</span>` : ''}</span>
         <span class="txt"><span>${esc(c.name_pinyin)} <span lang="zh">${esc(c.name_zh)}</span></span>
         ${local ? `<span class="sub">${esc(local)}</span>` : ''}</span>`;
     }
@@ -715,6 +730,8 @@ async function setLanguage(code) {
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', el.title); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('description'));
   $('langSelect').value = code;
   $('langCode').textContent = code.toUpperCase();
   buildSearchIndex();
@@ -739,24 +756,24 @@ function selectFromHash() {
   const h = decodeURIComponent(location.hash.slice(1)).toUpperCase();
   if (!h) return;
   const [code, side] = h.split('_');
-  const c = S.byCode.get(code);
-  if (c) select(code, { side: c.sides.find((p) => p.side === side) || null });
+  const c = S.byCode.get(code) || resolveCode(code);
+  if (c) select(c.code, { side: c.sides.find((p) => p.side === side) || null });
 }
 
 async function main() {
-  const loadingText = $('loadingText');
-  loadingText.textContent = 'Caricamento… / Loading…';
-  const [langs, points, meridians, skinBuf, garmentBuf] = await Promise.all([
-    fetchJSON('lang/index.json'),
+  // prima la lingua (file piccoli), così anche il messaggio di caricamento è tradotto
+  S.langs = (await fetchJSON('lang/index.json')).languages;
+  const sel = $('langSelect');
+  for (const l of S.langs) sel.add(new Option(l.name, l.code));
+  await setLanguage(pickInitialLanguage());
+  $('loadingText').textContent = t('loading');
+
+  const [points, meridians, skinBuf, garmentBuf] = await Promise.all([
     fetchJSON('data/points.json'),
     fetchJSON('data/meridians.json'),
     fetchBin('data/skin.glb'),
     fetchBin('data/garment.glb'),
   ]);
-  S.langs = langs.languages;
-  const sel = $('langSelect');
-  for (const l of S.langs) sel.add(new Option(l.name, l.code));
-
   const skin = parseGLB(skinBuf);
   skinPos = skin.position; skinNrm = skin.normal;
   skinMesh = new THREE.Mesh(makeGeometry(skin, true), skinMat);
@@ -766,7 +783,7 @@ async function main() {
 
   buildPoints(points);
   buildLines(meridians);
-  await setLanguage(pickInitialLanguage());
+  buildSearchIndex();
 
   resize();
   goView('front', false);
@@ -777,8 +794,21 @@ async function main() {
   window.addEventListener('hashchange', selectFromHash);
 }
 
+// messaggio di errore nella lingua scelta (se il file di lingua non si carica: in inglese)
+async function showFatal(key, detail = '') {
+  const FALLBACK = { webgl_error: 'WebGL is not available in this browser.', error: 'Error' };
+  try {
+    if (!S.T.ui) {
+      S.langs = (await fetchJSON('lang/index.json')).languages;
+      S.T = await fetchJSON(`lang/${pickInitialLanguage()}.json`);
+    }
+  } catch { /* resta il testo di riserva */ }
+  const msg = S.T.ui?.[key] ?? FALLBACK[key] ?? key;
+  $('loadingText').textContent = detail ? `${msg}: ${detail}` : msg;
+  document.querySelector('.spinner')?.remove();
+}
+
 main().catch((e) => {
   console.error(e);
-  $('loadingText').textContent = `Errore / Error: ${e.message}`;
-  document.querySelector('.spinner')?.remove();
+  showFatal('error', e.message);
 });

@@ -2,7 +2,7 @@
   "ui": {
     "title": "Atlante 3D dei punti",
     "search": "Cerca",
-    "search_placeholder": "Cerca: S36, ST36, zusanli…",
+    "search_placeholder": "Cerca: S36, zusanli, 足三里…",
     "no_results": "Nessun risultato",
     "close": "Chiudi",
     "meridians": "Canali",
@@ -25,8 +25,18 @@
     "credits": "Crediti",
     "credits_intro": "Questo atlante è gratuito e open source. Le posizioni dei punti, le linee dei canali e il modello del corpo provengono da:",
     "credits_who": "codici e nomenclatura dei punti.",
-    "credits_license": "Dati: CC BY-SA 4.0. Codice del sito: MIT.",
-    "disclaimer": "Strumento di studio e consultazione. Non sostituisce la formazione né il giudizio di un professionista."
+    "credits_license": "Dati: licenza CC BY-SA 4.0. Codice del sito: licenza MIT.",
+    "disclaimer": "Strumento di studio e consultazione. Non sostituisce la formazione né il giudizio di un professionista.",
+    "description": "Atlante 3D gratuito e open source dei 361 punti standard e dei 14 canali.",
+    "canvas_label": "Modello 3D del corpo con punti e canali",
+    "loading": "Caricamento…",
+    "error": "Errore",
+    "webgl_error": "Questo browser non supporta WebGL: il modello 3D non può essere mostrato.",
+    "previous": "Punto precedente del canale",
+    "next": "Punto successivo del canale",
+    "credits_acu361": "Dati con licenza CC BY-SA 4.0, codice con licenza MIT.",
+    "credits_body": "Modello del corpo:",
+    "credits_three": "libreria per la grafica 3D, licenza MIT."
   },
   "meridians": {
     "LU": {

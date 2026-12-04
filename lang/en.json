@@ -25,8 +25,18 @@
     "credits": "Credits",
     "credits_intro": "This atlas is free and open source. Point positions, meridian lines and the body model come from:",
     "credits_who": "point codes and nomenclature.",
-    "credits_license": "Data: CC BY-SA 4.0. Site code: MIT.",
-    "disclaimer": "A tool for study and reference. It does not replace training or professional judgement."
+    "credits_license": "Data: CC BY-SA 4.0 licence. Site code: MIT licence.",
+    "disclaimer": "A tool for study and reference. It does not replace training or professional judgement.",
+    "description": "Free, open-source 3D atlas of the 361 standard acupoints and the 14 meridians.",
+    "canvas_label": "3D body model with acupoints and meridians",
+    "loading": "Loading…",
+    "error": "Error",
+    "webgl_error": "This browser does not support WebGL, so the 3D model cannot be shown.",
+    "previous": "Previous point on the meridian",
+    "next": "Next point on the meridian",
+    "credits_acu361": "Data licensed CC BY-SA 4.0, code licensed MIT.",
+    "credits_body": "Body model:",
+    "credits_three": "3D graphics library, MIT licence."
   },
   "meridians": {
     "LU": {
