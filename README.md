@@ -11,7 +11,7 @@ Funziona nel browser, anche su telefono, senza installare niente e senza passagg
 - Corpo 3D da ruotare, ingrandire e spostare (mouse o dita).
 - Punti e linee dei 14 canali, colorati per canale; tocca un punto per aprirne la scheda.
 - **Ricerca compatta**: l'icona 🔍 si espande solo quando la tocchi (oppure premi `/` o `Ctrl+K`).
-  Accetta codici (`st18`, `ST 36`, `gb20`), sigle della lingua scelta (in italiano `E36`, `VB20`, `MC6`…),
+  Accetta codici (`st18`, `ST 36`, `gb20`), sigle della lingua scelta (in italiano `S36`, `IC4`, `MC6`, `DM20`…),
   nomi in pinyin (`zusanli`) o caratteri cinesi (`足三里`). Scrivere solo la sigla (`st`, `vb`) mostra il canale intero.
 - Pannello dei canali: mostra/nascondi, oppure "solo" per isolarne uno.
 - Viste rapide (davanti, dietro, lati) e pelle trasparente.

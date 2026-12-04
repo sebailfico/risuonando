@@ -2,7 +2,7 @@
   "ui": {
     "title": "Atlante 3D dei punti",
     "search": "Cerca",
-    "search_placeholder": "Cerca: ST36, E36, zusanli…",
+    "search_placeholder": "Cerca: S36, ST36, zusanli…",
     "no_results": "Nessun risultato",
     "close": "Chiudi",
     "meridians": "Canali",
@@ -35,21 +35,24 @@
     },
     "LI": {
       "name": "Intestino Crasso",
-      "abbr": "GI",
+      "abbr": "IC",
       "aliases": [
-        "IC"
+        "GI"
       ]
     },
     "ST": {
       "name": "Stomaco",
-      "abbr": "E"
+      "abbr": "S",
+      "aliases": [
+        "E"
+      ]
     },
     "SP": {
-      "name": "Milza-Pancreas",
-      "abbr": "RP",
+      "name": "Milza",
+      "abbr": "M",
       "aliases": [
-        "MP",
-        "M"
+        "RP",
+        "MP"
       ]
     },
     "HT": {
@@ -58,9 +61,9 @@
     },
     "SI": {
       "name": "Intestino Tenue",
-      "abbr": "IG",
+      "abbr": "IT",
       "aliases": [
-        "IT"
+        "IG"
       ]
     },
     "BL": {
@@ -72,7 +75,7 @@
       "abbr": "R"
     },
     "PC": {
-      "name": "Pericardio (Maestro del Cuore)",
+      "name": "Maestro del Cuore",
       "abbr": "MC"
     },
     "TE": {
@@ -88,17 +91,17 @@
       "abbr": "F"
     },
     "GV": {
-      "name": "Vaso Governatore",
-      "abbr": "VG",
+      "name": "Du Mai",
+      "abbr": "DM",
       "aliases": [
-        "DM"
+        "VG"
       ]
     },
     "CV": {
-      "name": "Vaso Concezione",
-      "abbr": "VC",
+      "name": "Ren Mai",
+      "abbr": "RM",
       "aliases": [
-        "RM"
+        "VC"
       ]
     }
   },

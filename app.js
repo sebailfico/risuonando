@@ -503,8 +503,9 @@ function renderCard() {
   }
   $('cardText').innerHTML = parts.join('');
   const [prev, next] = neighbours(c);
-  $('prevBtn').textContent = prev ? `◀ ${prev.code}` : '◀';
-  $('nextBtn').textContent = next ? `${next.code} ▶` : '▶';
+  // nella lingua scelta: sigla locale (es. DM19), altrimenti il codice WHO
+  $('prevBtn').textContent = prev ? `◀ ${localCode(prev) || prev.code}` : '◀';
+  $('nextBtn').textContent = next ? `${localCode(next) || next.code} ▶` : '▶';
   $('prevBtn').disabled = !prev; $('nextBtn').disabled = !next;
   $('prevBtn').onclick = () => prev && select(prev.code);
   $('nextBtn').onclick = () => next && select(next.code);
