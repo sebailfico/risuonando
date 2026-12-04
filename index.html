@@ -73,6 +73,18 @@
     <button type="button" class="text-btn" data-view="right" data-i18n="right">Lato destro</button>
   </section>
 
+  <!-- canali collaterali: compare quando si guarda un solo canale -->
+  <section id="collPanel" class="coll" hidden aria-labelledby="collTitle">
+    <h2 id="collTitle" data-i18n="collaterals">Canali collaterali</h2>
+    <ul id="collList" class="coll-list"></ul>
+    <details id="collText" class="coll-text">
+      <summary data-i18n="classic_text">Testo classico</summary>
+      <p id="collTextZh" lang="zh"></p>
+      <p class="muted"><cite>Língshū</cite> 10 · <a href="https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E4%B8%89%E5%8D%B7" target="_blank" rel="noopener">Wikisource</a></p>
+    </details>
+    <p class="coll-note" data-i18n="coll_note"></p>
+  </section>
+
   <!-- scheda del punto selezionato -->
   <article id="card" class="card" hidden>
     <div class="card-bar" id="cardBar"></div>
@@ -112,6 +124,8 @@
         "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0" (<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy</a>);
         "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan".</li>
       <li><cite>WHO Standard Acupuncture Point Locations in the Western Pacific Region</cite> (2008): <span data-i18n="credits_who"></span></li>
+      <li><cite>Língshū</cite> (靈樞), <span data-i18n="credits_lingshu"></span>
+        (<a href="https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E4%B8%89%E5%8D%B7" target="_blank" rel="noopener">Wikisource</a>)</li>
       <li><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>: <span data-i18n="credits_three"></span></li>
     </ul>
     <p data-i18n="credits_license"></p>

@@ -47,6 +47,16 @@ const LS_LANG = 'atlante.lang';
 const DEFAULT_LANG = 'it';
 // icona "focus": mostra solo questo canale
 const FOCUS_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+// Canali collaterali: convenzione dei colori, dal più superficiale al più profondo.
+// Quando se ne mostra almeno uno, il canale principale diventa nero.
+// "internal": corrono dentro il corpo, quindi la pelle diventa semitrasparente da sola.
+const COLL_TYPES = [
+  { key: 'jing_jin', color: '#2f9e44', internal: false }, // tendino-muscolari (superficiali): verde
+  { key: 'luo_trans', color: '#1fa2e0', internal: true }, // luò trasversali: azzurro
+  { key: 'luo_long', color: '#1f3fbf', internal: true },  // luò longitudinali: blu
+  { key: 'jing_bie', color: '#d23c3c', internal: true },  // divergenti (profondi): rosso
+];
+const MAIN_DARK = '#1b1814';
 
 // ---------------------------------------------------------------------------
 // Stato
@@ -59,6 +69,10 @@ const S = {
   hidden: new Set(),                  // canali nascosti
   selected: null,                     // codice selezionato
   transparent: false,
+  collData: null,                     // data/collaterals.json
+  collOn: new Set(),                  // tipi di collaterali accesi (restano scelti cambiando canale)
+  autoSkin: false,                    // pelle resa trasparente dai collaterali, non dall'utente
+  darkMain: null,                     // canale disegnato in nero
 };
 
 // ---------------------------------------------------------------------------
@@ -386,6 +400,7 @@ function applyVisibility() {
     if (lineMeshes.get(m.code)) lineMeshes.get(m.code).visible = on;
   }
   renderMeridianList();
+  updateCollaterals();
   requestRender();
 }
 
@@ -474,11 +489,11 @@ canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
 // ---------------------------------------------------------------------------
 // Punto selezionato
 // ---------------------------------------------------------------------------
-function select(code, { side = null, fly = true } = {}) {
+function select(code, { side = null, fly = true, reveal = true } = {}) {
   const c = S.byCode.get(code);
   if (!c) return;
   S.selected = code;
-  if (S.hidden.has(c.meridian)) { S.hidden.delete(c.meridian); applyVisibility(); }
+  if (reveal && S.hidden.has(c.meridian)) { S.hidden.delete(c.meridian); applyVisibility(); }
 
   // anello attorno a tutti i lati del punto
   highlight.clear();
@@ -613,8 +628,102 @@ function closePanels() {
 $('meridiansBtn').addEventListener('click', () => togglePanel('meridiansPanel'));
 $('viewsBtn').addEventListener('click', () => togglePanel('viewsPanel'));
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { goView(b.dataset.view); closePanels(); }));
-$('skinBtn').addEventListener('click', () => setTransparent(!S.transparent));
+$('skinBtn').addEventListener('click', () => { S.autoSkin = false; setTransparent(!S.transparent); });
 $('infoBtn').addEventListener('click', () => $('credits').showModal());
+
+// ---------------------------------------------------------------------------
+// Canali collaterali (luò): compaiono quando si guarda un solo canale
+// ---------------------------------------------------------------------------
+const collMeshes = new Map(); // "LU:luo_long" -> LineSegments2
+
+function focusedMeridian() {
+  const on = MERIDIANS.filter((m) => !S.hidden.has(m.code));
+  return on.length === 1 ? on[0].code : null;
+}
+
+function collMesh(code, type) {
+  const k = `${code}:${type.key}`;
+  if (collMeshes.has(k)) return collMeshes.get(k);
+  const pos = [];
+  for (const lines of Object.values(S.collData.meridians[code][type.key].lines)) {
+    for (const P of lines) for (let i = 0; i + 1 < P.length; i++) pos.push(...P[i], ...P[i + 1]);
+  }
+  const geo = new LineSegmentsGeometry();
+  geo.setPositions(pos);
+  const mat = new LineMaterial({ color: type.color, linewidth: 3, worldUnits: false, ...ON_TOP });
+  mat.resolution.set(window.innerWidth, window.innerHeight);
+  lineMats.push(mat);
+  const mesh = new LineSegments2(geo, mat);
+  mesh.renderOrder = 1;
+  collMeshes.set(k, mesh);
+  scene.add(mesh);
+  return mesh;
+}
+
+function updateCollaterals() {
+  const code = focusedMeridian();
+  const entry = code && S.collData?.meridians?.[code];
+  const avail = entry ? COLL_TYPES.filter((ct) => entry[ct.key]) : [];
+  const on = avail.filter((ct) => S.collOn.has(ct.key));
+  for (const mesh of collMeshes.values()) mesh.visible = false;
+  for (const ct of on) collMesh(code, ct).visible = true;
+  setMainDark(on.length ? code : null);
+  autoSkin(on.some((ct) => ct.internal));
+  renderCollPanel(entry, avail, on.length > 0);
+  requestRender();
+}
+
+// il canale principale diventa nero, così i collaterali colorati si distinguono
+function setMainDark(code) {
+  if (S.darkMain === code) return;
+  S.darkMain = code;
+  for (const m of MERIDIANS) {
+    const c = m.code === code ? MAIN_DARK : m.color;
+    lineMeshes.get(m.code)?.material.color.set(c);
+    const pm = pointMeshes.get(m.code)?.material;
+    if (pm) { pm.color.set(c); pm.emissive.set(c); }
+  }
+}
+
+// i collaterali interni si vedono solo attraverso la pelle: la rende semitrasparente,
+// e la riporta com'era quando si spengono (se nel frattempo l'utente non l'ha cambiata a mano)
+function autoSkin(need) {
+  if (need && !S.transparent) { S.autoSkin = true; setTransparent(true); }
+  else if (!need && S.autoSkin) { S.autoSkin = false; setTransparent(false); }
+}
+
+function renderCollPanel(entry, avail, anyOn) {
+  $('collPanel').hidden = !avail.length;
+  if (!avail.length) return;
+  const ref = (code) => {
+    const c = S.byCode.get(code);
+    return c ? `<button type="button" class="ref" data-code="${c.code}">${esc(codeMain(c))}</button>` : esc(code);
+  };
+  const rows = [];
+  if (anyOn) rows.push(`<li class="legend"><span class="sw" style="background:${MAIN_DARK}"></span>${esc(t('main_channel'))}</li>`);
+  for (const ct of avail) {
+    const d = entry[ct.key];
+    const from = [].concat(d.from).map(ref).join(' ');
+    rows.push(`<li><label><input type="checkbox" data-type="${ct.key}"${S.collOn.has(ct.key) ? ' checked' : ''}>
+      <span class="sw" style="background:${ct.color}"></span><span>${esc(t(ct.key))}</span></label>
+      <span class="pts">${d.to ? `${from} → ${ref(d.to)}` : from}</span></li>`);
+  }
+  $('collList').innerHTML = rows.join('');
+  const zh = avail.map((ct) => entry[ct.key].text_zh).find(Boolean) || '';
+  $('collTextZh').textContent = zh;
+  $('collText').hidden = !zh;
+}
+$('collList').addEventListener('change', (e) => {
+  const k = e.target.dataset?.type;
+  if (!k) return;
+  if (e.target.checked) S.collOn.add(k); else S.collOn.delete(k);
+  updateCollaterals();
+});
+// i punti citati (es. il punto yuán del canale accoppiato) si selezionano senza perdere il canale in vista
+$('collList').addEventListener('click', (e) => {
+  const b = e.target.closest('.ref');
+  if (b) select(b.dataset.code, { reveal: false });
+});
 
 // ---------------------------------------------------------------------------
 // Ricerca: compatta, si apre al tocco. Cerca per codice (ST18, st 18, E36…), nome o carattere.
@@ -782,6 +891,7 @@ async function setLanguage(code) {
   $('langCode').textContent = code.toUpperCase();
   buildSearchIndex();
   renderMeridianList();
+  updateCollaterals();
   if (S.selected) renderCard();
   if (input.value) renderResults();
 }
@@ -814,11 +924,12 @@ async function main() {
   await setLanguage(pickInitialLanguage());
   $('loadingText').textContent = t('loading');
 
-  const [points, meridians, skinBuf, garmentBuf] = await Promise.all([
+  const [points, meridians, skinBuf, garmentBuf, collaterals] = await Promise.all([
     fetchJSON('data/points.json'),
     fetchJSON('data/meridians.json'),
     fetchBin('data/skin.glb'),
     fetchBin('data/garment.glb'),
+    fetchJSON('data/collaterals.json').catch((e) => { console.warn(e); return null; }), // facoltativo
   ]);
   const skin = parseGLB(skinBuf);
   smoothSeams(skin.position, skin.normal);
@@ -832,6 +943,8 @@ async function main() {
   buildPoints(points);
   buildLines(meridians);
   buildSearchIndex();
+  S.collData = collaterals;
+  updateCollaterals();
 
   resize();
   goView('front', false);

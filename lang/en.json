@@ -38,7 +38,14 @@
     "credits_body": "Body model:",
     "credits_three": "3D graphics library, MIT licence.",
     "location_note": "Descriptions written for this atlas following the WHO standard locations (2008). Always check them against a reference atlas.",
-    "location_missing": "The location of this point is not available yet."
+    "location_missing": "The location of this point is not available yet.",
+    "collaterals": "Collateral channels",
+    "main_channel": "Main channel",
+    "luo_long": "Longitudinal luo",
+    "luo_trans": "Transverse luo",
+    "classic_text": "Classical text",
+    "coll_note": "Internal pathways reconstructed from the Lingshu (ch. 10): an interpretation, to be checked against a reference text.",
+    "credits_lingshu": "ch. 10: public-domain text from which the luo pathways are reconstructed."
   },
   "meridians": {
     "LU": {

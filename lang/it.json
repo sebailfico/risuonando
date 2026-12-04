@@ -38,7 +38,14 @@
     "credits_body": "Modello del corpo:",
     "credits_three": "libreria per la grafica 3D, licenza MIT.",
     "location_note": "Descrizioni scritte per questo atlante secondo le localizzazioni standard dell'OMS (2008). Verificale sempre su un atlante di riferimento.",
-    "location_missing": "Localizzazione di questo punto non ancora disponibile."
+    "location_missing": "Localizzazione di questo punto non ancora disponibile.",
+    "collaterals": "Canali collaterali",
+    "main_channel": "Canale principale",
+    "luo_long": "Luò longitudinale",
+    "luo_trans": "Luò trasversale",
+    "classic_text": "Testo classico",
+    "coll_note": "Percorsi interni ricostruiti dal Língshū (cap. 10): sono un'interpretazione, da verificare su un testo di riferimento.",
+    "credits_lingshu": "cap. 10: testo di pubblico dominio da cui sono ricostruiti i percorsi dei luò."
   },
   "meridians": {
     "LU": {

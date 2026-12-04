@@ -150,17 +150,43 @@ button { font: inherit; color: inherit; }
 .card-text:empty { display: none; }
 .card-text h3 { margin: 12px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .card-text p { margin: 0; white-space: pre-line; }
-.card-text .ref {
+.card-text .ref, .coll .ref {
   border: 0; padding: 0 3px; margin: 0 1px; border-radius: 5px; font: inherit; font-weight: 650;
   background: rgba(44, 79, 168, .10); color: var(--accent); cursor: pointer;
 }
-.card-text .ref:hover { background: rgba(44, 79, 168, .2); }
+.card-text .ref:hover, .coll .ref:hover { background: rgba(44, 79, 168, .2); }
 .card-text .source { margin-top: 8px; font-size: 12px; color: var(--muted); }
 .card-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .card-nav .text-btn { font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) {
   .card { left: 0; right: 0; bottom: 0; width: 100%; border-radius: var(--radius) var(--radius) 0 0; padding-bottom: calc(12px + var(--safe-bottom)); max-height: 42vh; }
   .card-bar { border-radius: var(--radius) 0 0 0; }
+}
+
+/* ---------- canali collaterali ---------- */
+.coll {
+  position: fixed; top: calc(var(--edge) + var(--btn) + 8px + var(--safe-top)); right: var(--edge); z-index: 8;
+  width: min(260px, calc(100vw - 2 * var(--edge))); max-height: calc(100vh - 3 * var(--edge) - var(--btn)); overflow-y: auto;
+  background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 12px;
+}
+@media (min-width: 760px) { .coll { top: calc(var(--edge) + var(--safe-top)); max-height: calc(100vh - 2 * var(--edge)); } }
+.coll h2 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.coll-list { list-style: none; margin: 0; padding: 0; }
+.coll-list li { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 14.5px; }
+.coll-list label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
+.coll-list input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); flex: none; }
+.coll-list .sw { width: 20px; height: 4px; border-radius: 2px; flex: none; }
+.coll-list .legend { color: var(--muted); font-size: 13.5px; }
+.coll-list .legend .sw { margin-left: 25px; }
+.coll-list .pts { margin-left: auto; white-space: nowrap; font-size: 13px; color: var(--muted); }
+.coll-text { margin-top: 6px; font-size: 13px; }
+.coll-text summary { cursor: pointer; color: var(--muted); }
+.coll-text p { margin: 6px 0 0; line-height: 1.5; }
+.coll-text p[lang="zh"] { font-size: 15px; }
+.coll-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.35; }
+@media (max-width: 560px) {
+  .coll { width: min(236px, calc(100vw - 2 * var(--edge))); padding: 8px 10px; }
+  .coll-note { display: none; }
 }
 
 /* ---------- tooltip ---------- */
