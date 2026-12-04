@@ -28,6 +28,7 @@ const BUILTIN_ALIASES = {
 
 const SKIN_COLOR = 0xe6d8c6;
 const GARMENT_COLOR = 0xa9a39b;
+const SKIN_INSIDE_COLOR = 0xcfbca6;
 // Zona coperta dal telo: i triangoli della pelle qui sotto non vengono disegnati (come in Acu361).
 const COVERED = { x: [-35, 35], y: [720, 840], z: [-3, 115] };
 const BODY_CENTER = new THREE.Vector3(0, 880, 0);
@@ -111,6 +112,24 @@ function parseGLB(buf) {
   return { position: read(prim.attributes.POSITION), normal: read(prim.attributes.NORMAL), index: read(prim.indices) };
 }
 
+// La pelle è fatta di zone cucite insieme: lungo le cuciture ci sono vertici doppi con normali diverse,
+// che danno macchie di luce. Qui i vertici nella stessa posizione (entro 0,05 mm) prendono la normale media.
+function smoothSeams(position, normal) {
+  const key = (i) => `${Math.round(position[i * 3] * 20)},${Math.round(position[i * 3 + 1] * 20)},${Math.round(position[i * 3 + 2] * 20)}`;
+  const sums = new Map();
+  const n = position.length / 3;
+  for (let i = 0; i < n; i++) {
+    const k = key(i);
+    const a = sums.get(k) || [0, 0, 0];
+    a[0] += normal[i * 3]; a[1] += normal[i * 3 + 1]; a[2] += normal[i * 3 + 2];
+    sums.set(k, a);
+  }
+  for (let i = 0; i < n; i++) {
+    const a = sums.get(key(i)), l = Math.hypot(a[0], a[1], a[2]) || 1;
+    normal[i * 3] = a[0] / l; normal[i * 3 + 1] = a[1] / l; normal[i * 3 + 2] = a[2] / l;
+  }
+}
+
 function makeGeometry({ position, normal, index }, dropCovered) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(position, 3));
@@ -165,6 +184,10 @@ controls.maxDistance = 6000;
 controls.target.copy(BODY_CENTER);
 
 const skinMat = new THREE.MeshLambertMaterial({ color: SKIN_COLOR });
+// Lato interno della pelle, in tinta carne uniforme. La pelle del modello ha fessure tra le zone del corpo,
+// alcuni triangoli rovesciati e le orbite aperte: senza questo strato, attraverso quei buchi si vedrebbe
+// l'interno del corpo (macchie) e i punti dall'altro lato del cranio.
+const skinInsideMat = new THREE.MeshBasicMaterial({ color: SKIN_INSIDE_COLOR, side: THREE.BackSide });
 // Il telo copre il bacino ma non deve nascondere i punti e i canali che stanno sotto:
 // punti e linee marcano lo stencil, e il telo (disegnato per ultimo) non disegna sopra quei pixel.
 const ON_TOP = {
@@ -172,12 +195,12 @@ const ON_TOP = {
   stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp,
 };
 const garmentMat = new THREE.MeshLambertMaterial({
-  color: GARMENT_COLOR, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
+  color: GARMENT_COLOR, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
   stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp,
 });
-let skinMesh, garmentMesh, skinPos, skinNrm;
+let skinMesh, skinInside, garmentMesh, skinPos, skinNrm;
 
-const sphereGeo = new THREE.SphereGeometry(1, 14, 10);
+const domeGeo = new THREE.SphereGeometry(1, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2); // calotta superiore
 const pointMeshes = new Map(); // canale -> InstancedMesh
 const lineMeshes = new Map();  // canale -> LineSegments2
 const lineMats = [];
@@ -199,7 +222,7 @@ function currentPointRadius() {
   const mmPerPx = (2 * d * Math.tan(THREE.MathUtils.degToRad(FOV) / 2)) / Math.max(canvas.clientHeight, 1);
   return THREE.MathUtils.clamp(POINT_PX * mmPerPx, POINT_MIN_MM, POINT_MAX_MM);
 }
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+const _m = new THREE.Matrix4(), _s = new THREE.Vector3(), _pos = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 function updatePointScale(force) {
   const r = currentPointRadius();
   if (!force && Math.abs(r - pointRadius) / r < 0.02) return;
@@ -208,7 +231,11 @@ function updatePointScale(force) {
     mesh.userData.points.forEach((p, i) => {
       const k = p.code === S.selected ? 1.7 : 1;
       _s.setScalar(r * k);
-      _m.compose(p.v, _q, _s);
+      // mezza sfera appoggiata sulla pelle e orientata verso l'esterno: da fuori sembra un pallino,
+      // dall'interno (orbite, fessure) non spunta nulla
+      if (!p.q) p.q = new THREE.Quaternion().setFromUnitVectors(_up, pointNormal(p));
+      _pos.copy(p.v).addScaledVector(pointNormal(p), r * k * 0.15);
+      _m.compose(_pos, p.q, _s);
       mesh.setMatrixAt(i, _m);
     });
     mesh.instanceMatrix.needsUpdate = true;
@@ -321,7 +348,7 @@ function buildPoints(data) {
   }
   for (const m of MERIDIANS) {
     const pts = S.points.filter((p) => p.meridian === m.code);
-    const mesh = new THREE.InstancedMesh(sphereGeo, new THREE.MeshLambertMaterial({ color: m.color, emissive: m.color, emissiveIntensity: 0.25, ...ON_TOP }), pts.length);
+    const mesh = new THREE.InstancedMesh(domeGeo, new THREE.MeshLambertMaterial({ color: m.color, emissive: m.color, emissiveIntensity: 0.25, ...ON_TOP }), pts.length);
     mesh.userData.points = pts;
     mesh.frustumCulled = false;
     mesh.renderOrder = 2;
@@ -367,6 +394,7 @@ function setTransparent(on) {
   for (const m of [skinMat, garmentMat]) {
     m.transparent = on; m.opacity = on ? 0.38 : 1; m.depthWrite = !on; m.needsUpdate = true;
   }
+  skinInside.visible = !on;
   $('skinBtn').setAttribute('aria-pressed', String(on));
   requestRender();
 }
@@ -375,13 +403,17 @@ function setTransparent(on) {
 // Selezione via tocco / clic
 // ---------------------------------------------------------------------------
 const raycaster = new THREE.Raycaster();
-const _v = new THREE.Vector3(), _dir = new THREE.Vector3();
+const _v = new THREE.Vector3(), _dir = new THREE.Vector3(), _tgt = new THREE.Vector3();
 function occluded(p) {
-  _dir.copy(p.v).sub(camera.position);
+  // bersaglio appena fuori dalla pelle: da fuori la pelle sotto il punto non conta,
+  // da dentro (attraverso orbite o fessure) la pelle nasconde il punto
+  _tgt.copy(p.v).addScaledVector(pointNormal(p), 4);
+  _dir.copy(_tgt).sub(camera.position);
   const dist = _dir.length();
   raycaster.set(camera.position, _dir.normalize());
-  raycaster.near = 0; raycaster.far = dist - 5;
-  return raycaster.intersectObject(skinMesh, false).length > 0; // il telo non nasconde i punti
+  raycaster.near = 0; raycaster.far = dist - 1;
+  // il telo non nasconde i punti; il lato interno sì (orbite, fessure)
+  return raycaster.intersectObjects(S.transparent ? [skinMesh] : [skinMesh, skinInside], false).length > 0;
 }
 function pickAt(clientX, clientY, radius = PICK_PX) {
   const rect = canvas.getBoundingClientRect();
@@ -506,6 +538,7 @@ function renderCard() {
     if (txt[k]) parts.push(`<h3>${esc(t(label))}</h3><p>${richText(txt[k])}</p>`);
   }
   if (txt.location && S.T.ui?.location_note) parts.push(`<p class="source">${esc(t('location_note'))}</p>`);
+  if (!txt.location) parts.push(`<p class="source">${esc(t('location_missing'))}</p>`);
   $('cardText').innerHTML = parts.join('');
   const [prev, next] = neighbours(c);
   $('prevBtn').textContent = prev ? `◀ ${codeMain(prev)}` : '◀';
@@ -788,11 +821,13 @@ async function main() {
     fetchBin('data/garment.glb'),
   ]);
   const skin = parseGLB(skinBuf);
+  smoothSeams(skin.position, skin.normal);
   skinPos = skin.position; skinNrm = skin.normal;
   skinMesh = new THREE.Mesh(makeGeometry(skin, true), skinMat);
   garmentMesh = new THREE.Mesh(makeGeometry(parseGLB(garmentBuf), false), garmentMat);
   garmentMesh.renderOrder = 10; // dopo punti e linee (vedi ON_TOP)
-  scene.add(skinMesh, garmentMesh);
+  skinInside = new THREE.Mesh(skinMesh.geometry, skinInsideMat);
+  scene.add(skinMesh, skinInside, garmentMesh);
 
   buildPoints(points);
   buildLines(meridians);

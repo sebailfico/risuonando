@@ -37,7 +37,8 @@
     "credits_acu361": "Dati con licenza CC BY-SA 4.0, codice con licenza MIT.",
     "credits_body": "Modello del corpo:",
     "credits_three": "libreria per la grafica 3D, licenza MIT.",
-    "location_note": "Descrizioni scritte per questo atlante secondo le localizzazioni standard dell'OMS (2008). Verificale sempre su un atlante di riferimento."
+    "location_note": "Descrizioni scritte per questo atlante secondo le localizzazioni standard dell'OMS (2008). Verificale sempre su un atlante di riferimento.",
+    "location_missing": "Localizzazione di questo punto non ancora disponibile."
   },
   "meridians": {
     "LU": {

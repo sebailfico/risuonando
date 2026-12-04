@@ -37,7 +37,8 @@
     "credits_acu361": "Data licensed CC BY-SA 4.0, code licensed MIT.",
     "credits_body": "Body model:",
     "credits_three": "3D graphics library, MIT licence.",
-    "location_note": "Descriptions written for this atlas following the WHO standard locations (2008). Always check them against a reference atlas."
+    "location_note": "Descriptions written for this atlas following the WHO standard locations (2008). Always check them against a reference atlas.",
+    "location_missing": "The location of this point is not available yet."
   },
   "meridians": {
     "LU": {
