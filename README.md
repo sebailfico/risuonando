@@ -15,27 +15,27 @@ Funziona nel browser, anche su telefono, senza installare niente e senza passagg
   nomi in pinyin (`zusanli`) o caratteri cinesi (`足三里`). Scrivere solo la sigla (`st`, `vb`) mostra il canale intero.
 - Pannello dei canali: mostra/nascondi, oppure l'icona del mirino per isolarne uno.
   Il pulsante ↺ della barra torna a tutti i canali (e alla vista di fronte).
-- **Canali collaterali**: quando si guarda un solo canale compare un pannello con i suoi collaterali:
-  tendino-muscolare (jīng jīn), luò trasversale e longitudinale, divergente (jīng bié).
-  Luò e divergenti corrono dentro il corpo: accendendoli la pelle diventa semitrasparente da sola;
+- **Canali secondari**: quando si guarda un solo canale compare un pannello con i suoi canali secondari:
+  tendino-muscolare (jīng jīn), luò trasversale e longitudinale, profondo (jīng bié).
+  Luò e profondi corrono dentro il corpo: accendendoli la pelle diventa semitrasparente da sola;
   il canale principale diventa nero. Il pannello mostra anche i testi classici.
 - Sul telefono la scheda del punto è compatta e, quando si guarda un solo canale,
-  le caselle dei collaterali stanno accanto alla scheda.
+  le caselle dei canali secondari stanno accanto alla scheda.
 - Viste rapide (davanti, dietro, lati) e pelle trasparente.
 - Scheda del punto con il punto precedente e successivo del canale.
 - Link diretto a un punto: `…/index.html#ST36` (o `#ST36_L` / `#ST36_R` per scegliere il lato).
 
-## Canali collaterali
+## Canali secondari
 
 Convenzione dei colori, dal più superficiale al più profondo:
 
 | Canale | Colore |
 |---|---|
-| principale (quando si mostrano i collaterali) | nero |
+| principale (quando si mostrano i secondari) | nero |
 | tendino-muscolari (jīng jīn) | verde, a fasce sulla pelle; i nodi (結) in verde scuro |
 | luò trasversale | azzurro |
 | luò longitudinale | blu |
-| divergenti (jīng bié) | rosso |
+| profondi (jīng bié) | rosso |
 
 I percorsi sono in `data/collaterals.json`, generato da `tools/build_collaterals.py`
 (`python -I tools/build_collaterals.py`) a partire dal *Língshū* (靈樞). Il testo dice dove vanno i canali,
@@ -45,15 +45,15 @@ da chi conosce la materia.
 - **Luò** (15, cap. 10 «Jīngmài»): corrono qualche millimetro sotto la pelle lungo il canale e raggiungono
   gli organi nominati dal testo (cuore, lingua, occhi, stomaco e intestino, testicoli, gola, colonna lombare),
   presi dal livello degli organi di Acu361. Il luò trasversale va dal punto luò al punto yuán del canale accoppiato.
-- **Divergenti** (12, cap. 11 «Jīngbié»): si staccano dal canale principale, entrano nel corpo fino agli organi
+- **Profondi** (12, cap. 11 «Jīngbié»): si staccano dal canale principale, entrano nel corpo fino agli organi
   (il proprio e quello accoppiato, il cuore per molti canali) e riemergono a testa e collo, dove si uniscono
   al canale yáng della coppia.
 - **Tendino-muscolari** (12, cap. 13 «Jīngjīn»): fasce larghe 1–3 cm sulla pelle, dalle estremità delle dita
   verso il tronco e la testa; i punti in cui il testo dice che «si annodano» (結) sono segnati come nodi.
   Dove il testo li porta dentro (petto, addome) restano disegnati sulla superficie.
 
-I punti di altri canali toccati da un collaterale acceso (per esempio il punto yuán del luò trasversale,
-i punti su cui sono ancorati luò e divergenti, i nodi tendino-muscolari che cadono su altri canali,
+I punti di altri canali toccati da un canale secondario acceso (per esempio il punto yuán del luò trasversale,
+i punti su cui sono ancorati luò e profondi, i nodi tendino-muscolari che cadono su altri canali,
 elencati in `contacts`) restano visibili e selezionabili senza uscire dal canale in vista.
 
 ## Struttura
@@ -62,7 +62,7 @@ elencati in `contacts`) restano visibili e selezionabili senza uscire dal canale
 index.html        pagina
 style.css         aspetto
 app.js            visore 3D (three.js da CDN), ricerca, lingue
-tools/            script di servizio (testi classici da Wikisource, percorsi dei collaterali)
+tools/            script di servizio (testi classici da Wikisource, percorsi dei canali secondari)
 lang/             traduzioni (un file per lingua)
   index.json      elenco delle lingue disponibili
   it.json, en.json
@@ -71,7 +71,7 @@ data/             dati Acu361 (CC BY-SA 4.0) — non modificati, più collateral
   meridians.json  linee dei 14 canali
   skin.glb        superficie del corpo
   garment.glb     telo sul bacino
-  collaterals.json  percorsi dei collaterali: luò, divergenti, tendino-muscolari (derivato, CC BY-SA 4.0)
+  collaterals.json  percorsi dei canali secondari: luò, profondi, tendino-muscolari (derivato, CC BY-SA 4.0)
 ```
 
 ## Aggiungere una lingua
@@ -138,7 +138,7 @@ poi apri <http://localhost:8000>.
 - Modello del corpo: "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0";
   "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan".
 - Colori dei canali: dalla palette di Acu361 (MIT, [data/LICENSE-CODE-Acu361](data/LICENSE-CODE-Acu361)).
-- Percorsi dei collaterali (`data/collaterals.json`): ricostruiti per questo atlante dal *Língshū*, cap. 10, 11 e 13
+- Percorsi dei canali secondari (`data/collaterals.json`): ricostruiti per questo atlante dal *Língshū*, cap. 10, 11 e 13
   (testo di pubblico dominio, Wikisource: [cap. 10–11](https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E4%B8%89%E5%8D%B7),
   [cap. 13](https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E5%9B%9B%E5%8D%B7)),
   sulla pelle e sugli organi del modello Acu361: dato derivato, quindi anch'esso CC BY-SA 4.0.
