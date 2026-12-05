@@ -7,6 +7,9 @@ Fonte del percorso: Língshū (靈樞), cap. 10 «Jīngmài» (經脈), testo di
 la geometria qui sotto è un'interpretazione, disegnata qualche millimetro sotto la pelle
 (o fino agli organi, quando il testo li nomina). Va verificata da chi conosce la materia.
 
+Grande luò dello Stomaco (虛里): Sùwèn (素問) cap. 18 «Píngrén qìxiàng lùn» (平人氣象論), zh.wikisource,
+黃帝內經/素問第五卷. Non è tra i luò del Língshū: si aggiunge al luò longitudinale dello Stomaco, solo a sinistra.
+
 Jīng bié (divergenti): Língshū cap. 11 «Jīngbié» (經別), stessa pagina di Wikisource. Corrono in profondità
 fino agli organi e riemergono al collo o al viso, dove si uniscono al canale yang della coppia.
 Jīng jīn (tendino-muscolari): Língshū cap. 13 «Jīngjīn» (經筋, 黃帝內經/靈樞第四卷). Sono superficiali:
@@ -41,6 +44,13 @@ SOURCE_JIN = {
     'url': 'https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E5%9B%9B%E5%8D%B7',
     'revid': 1529472,
 }
+SOURCE_SUWEN = {
+    'title': '黃帝內經/素問第五卷 (平人氣象論十八)',
+    'url': 'https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E7%B4%A0%E5%95%8F%E7%AC%AC%E4%BA%94%E5%8D%B7',
+    'revid': 2083675,
+}
+# Grande luò dello Stomaco (Sùwèn, cap. 18)
+TEXT_XULI = '胃之大絡，名曰虛里，貫鬲絡肺，出於左乳下，其動應衣，脈宗氣也。'
 
 # Testo del percorso di ogni luò (Língshū, cap. 10), senza la parte sui sintomi.
 TEXT = {
@@ -143,6 +153,8 @@ STOMACH = (38.3, 1166.4, 40.0)
 HEART_SYSTEM = (8.0, 1352.0, 22.0)          # grandi vasi sopra il cuore (心系)
 SIDED = {
     'below_heart': (18.0, 1240.0, 42.0),      # sotto il cuore, sopra il diaframma
+    'diaphragm': (52.0, 1222.0, 36.0),        # cupola del diaframma, tra lo stomaco e il polmone (鬲)
+    'lung_low': (78.0, 1268.0, 22.0),         # parte bassa del polmone, di lato al cuore
     'pericardium': (62.0, 1292.0, 44.0),      # superficie del cuore verso il lato
     'pericardium_front': (14.0, 1290.0, 72.0),
     'small_intestine': (32.0, 1000.0, 55.0),  # digiuno
@@ -192,6 +204,7 @@ DEEP = 14.0     # profondità dei jīng bié lungo gli arti
 JIN_LIFT = 1.0  # le fasce dei jīng jīn stanno 1 mm sopra la pelle
 JIN_STEP = 6.0
 STEP = 5.0      # passo dei campioni nel file finale (mm)
+
 
 
 # ---------------------------------------------------------------------------
@@ -351,16 +364,29 @@ class Builder:
                 out.append(self.skin.under(tuple(q), depth + LIFT))
         return out
 
-    def surf(self, a, b, depth=DEPTH, step=3.0):
-        """Da a a b (posizioni sulla pelle o vicine) seguendo la superficie, 'depth' mm sotto."""
+    def surf(self, a, b, depth=DEPTH, step=3.0, narrow=False):
+        """Da a a b (posizioni sulla pelle o vicine) seguendo la superficie, 'depth' mm sotto.
+        La pelle si cerca 20 mm fuori dal tratto. Con narrow (sotto l'ascella, dove il braccio è a pochi
+        millimetri dal torace) quella sonda può finire nel braccio: si prova anche più vicino e si tiene
+        la pelle più vicina al tratto."""
         na, nb = self.skin.frame(a)[1], self.skin.frame(b)[1]
         n = max(2, int(math.ceil(dist(a, b) / step)))
         out = []
         for i in range(n + 1):
             t = i / n
             nd = unit(lerp(na, nb, t))
-            probe = add(lerp(a, b, t), mul(nd, 20))  # un po' fuori, per trovare la pelle sopra il tratto
-            out.append(self.skin.under(probe, depth, ndir=nd))
+            q = lerp(a, b, t)
+            if not narrow:
+                out.append(self.skin.under(add(q, mul(nd, 20)), depth, ndir=nd))
+                continue
+            best = None
+            for off in (20, 8, 3):
+                on, nn = self.skin.under(add(q, mul(nd, off)), 0, ndir=nd)
+                d = dist(on, q)
+                if best is None or d < best[0] - 4.0:
+                    best = (d, on, nn)
+            _, on, nn = best
+            out.append((sub(on, mul(nn, depth)), nn))
         return out
 
     def surf_path(self, positions, depth=DEPTH):
@@ -455,7 +481,16 @@ class Builder:
                 self.mer('ST', ['ST12', 'ST9', 'ST5']), self.mer('ST', ['ST5', 'ST8']),
                 self.surf_path([self.pos('ST8'), self.pos('BL7'), self.pos('BL10')], 6),
                 self.deep([self.at('BL10', 6), self.sided('beside_cervical'), self.sided('throat')])]
-        return [self.finish(main)]
+        out = [self.finish(main)]
+        if self.side == 'L':
+            out.append(self.great_ST())
+        return out
+
+    def great_ST(self):
+        # grande luò dello Stomaco (虛里, Sùwèn cap. 18), solo a sinistra: dallo stomaco attraverso il diaframma
+        # (貫鬲) al polmone (絡肺), poi esce sotto la mammella sinistra (出於左乳下), dove batte la punta del cuore
+        # (其動應衣): qui all'altezza di ST18 (乳根)
+        return self.finish([self.deep([STOMACH, self.sided('diaphragm'), self.sided('lung_low'), self.at('ST18')])])
 
     def long_SP(self):
         # su lungo il canale fino all'addome, poi dentro: intestino e stomaco
@@ -464,7 +499,7 @@ class Builder:
         # grande luò della milza (大包): da SP21 si sparge sul torace e sui fianchi
         c = self.skin.under(self.pos('SP21'), DEPTH)
         fan = ['SP20', 'ST18', 'LR14', 'LR13', 'GB25', 'GB22']
-        return [a] + [self.finish([[c], self.surf(self.pos('SP21'), self.pos(f))]) for f in fan]
+        return [a] + [self.finish([[c], self.surf(self.pos('SP21'), self.pos(f), narrow=True)]) for f in fan]
 
     def long_HT(self):
         # su lungo il canale, nel cuore, alla radice della lingua, al sistema dell'occhio
@@ -819,9 +854,11 @@ def build():
                        'i jīng jīn sono fasce sulla pelle. Luò trasversale: dal punto luò al punto yuán del canale accoppiato.',
         'source': SOURCE,
         'source_jing_jin': SOURCE_JIN,
+        'source_suwen': SOURCE_SUWEN,
         'frame': 'come data/points.json (mm, +x sinistra del corpo, +y in alto, +z davanti)',
         'fields': {
-            'luo_long': 'luò longitudinale: from = punti di partenza, text_zh = testo del percorso, lines = polilinee per lato (L, R; M per le linee mediane)',
+            'luo_long': 'luò longitudinale: from = punti di partenza, text_zh = testo del percorso, lines = polilinee per lato (L, R; M per le linee mediane); '
+                        'extra = altri passi (label e cite sono chiavi dei file di lingua): il grande luò dello Stomaco (虛里, Sùwèn cap. 18), solo a sinistra',
             'luo_trans': 'luò trasversale: from = punto luò, to = punto yuán del canale accoppiato',
             'contacts': 'punti di altri canali toccati dal percorso',
             'jing_bie': 'divergente (Língshū cap. 11): from = dove si stacca, to = dove si unisce al canale yang della coppia',
@@ -843,6 +880,8 @@ def build():
                     lines[side] = long_fn()
             entry['luo_long'] = {'from': [luo] + (['SP21'] if m == 'SP' else []), 'contacts': CONTACTS_LONG.get(m, []),
                                  'text_zh': TEXT[m], 'lines': lines}
+            if m == 'ST':  # 虛里: da un altro testo, con il suo titolo
+                entry['luo_long']['extra'] = [{'label': 'great_luo_ST', 'cite': 'suwen_18', 'text_zh': TEXT_XULI}]
         if yuan:
             lines = {}
             for side in ('L', 'R'):

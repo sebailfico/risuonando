@@ -43,13 +43,18 @@ Convenzione dei colori, dal più superficiale al più profondo:
 | profondi (jīng bié) | rosso |
 
 I percorsi sono in `data/collaterals.json`, generato da `tools/build_collaterals.py`
-(`python -I tools/build_collaterals.py`) a partire dal *Língshū* (靈樞). Il testo dice dove vanno i canali,
+(`python -I tools/build_collaterals.py`) a partire dal *Língshū* (靈樞) e, per il grande luò dello Stomaco,
+dal *Sùwèn* (素問). Il testo dice dove vanno i canali,
 non a che profondità né con che larghezza, quindi la geometria è un'interpretazione e va verificata
 da chi conosce la materia.
 
 - **Luò** (15, cap. 10 «Jīngmài»): corrono qualche millimetro sotto la pelle lungo il canale e raggiungono
   gli organi nominati dal testo (cuore, lingua, occhi, stomaco e intestino, testicoli, gola, colonna lombare),
   presi dal livello degli organi di Acu361. Il luò trasversale va dal punto luò al punto yuán del canale accoppiato.
+  Nel luò longitudinale della Milza c'è anche il suo grande luò (大包, M21), che si apre a ventaglio su torace e fianchi.
+- **Grande luò dello Stomaco** (虛里 Xūlǐ, *Sùwèn* cap. 18 «Píngrén qìxiàng lùn»): non è tra i luò del *Língshū*.
+  È nel luò longitudinale dello Stomaco, solo a sinistra: dallo stomaco attraversa il diaframma, tocca il polmone
+  ed esce sotto la mammella sinistra, all'altezza di S18, dove si sente battere il cuore.
 - **Profondi** (12, cap. 11 «Jīngbié»): si staccano dal canale principale, entrano nel corpo fino agli organi
   (il proprio e quello accoppiato, il cuore per molti canali) e riemergono a testa e collo, dove si uniscono
   al canale yáng della coppia.
@@ -146,7 +151,8 @@ poi apri <http://localhost:8000>.
 - Colori dei canali: dalla palette di Acu361 (MIT, [data/LICENSE-CODE-Acu361](data/LICENSE-CODE-Acu361)).
 - Percorsi dei canali secondari (`data/collaterals.json`): ricostruiti per questo atlante dal *Língshū*, cap. 10, 11 e 13
   (testo di pubblico dominio, Wikisource: [cap. 10–11](https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E4%B8%89%E5%8D%B7),
-  [cap. 13](https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E5%9B%9B%E5%8D%B7)),
+  [cap. 13](https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E9%9D%88%E6%A8%9E%E7%AC%AC%E5%9B%9B%E5%8D%B7))
+  e, per il grande luò dello Stomaco, dal *Sùwèn*, cap. 18 ([Wikisource](https://zh.wikisource.org/wiki/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93/%E7%B4%A0%E5%95%8F%E7%AC%AC%E4%BA%94%E5%8D%B7)),
   sulla pelle e sugli organi del modello Acu361: dato derivato, quindi anch'esso CC BY-SA 4.0.
 - Pinyin con i toni (`data/pinyin.json`): scritto per questo atlante da `tools/build_pinyin.py`, che assegna a ogni
   carattere la lettura usata nei nomi dei punti (俞 shū, 少 shào, 曲 qū…) e la confronta con il pinyin di Acu361.

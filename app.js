@@ -834,12 +834,19 @@ function renderCollPanel(chans, avail, on) {
   }
   $('collList').innerHTML = rows.join('');
   // testo classico di ogni tipo, solo con un canale (luò longitudinale e trasversale hanno lo stesso passo)
+  // dopo un passo, quelli di altri testi con il loro titolo (il grande luò dello Stomaco, dal Sùwèn)
   const texts = new Map();
   for (const ct of single ? avail : []) {
-    const zh = single[ct.key].text_zh;
-    if (zh) texts.set(zh, [...(texts.get(zh) || []), t(ct.key)]);
+    const d = single[ct.key];
+    if (!d.text_zh) continue;
+    const g = texts.get(d.text_zh) || { labels: [], extra: [] };
+    g.labels.push(t(ct.key));
+    g.extra.push(...(d.extra || []));
+    texts.set(d.text_zh, g);
   }
-  $('collTexts').innerHTML = [...texts].map(([zh, labels]) => `<h4>${esc(labels.join(' · '))}</h4><p lang="zh">${esc(zh)}</p>`).join('');
+  const block = (title, zh) => `<h4>${esc(title)}</h4><p lang="zh">${esc(zh)}</p>`;
+  $('collTexts').innerHTML = [...texts].map(([zh, g]) => block(g.labels.join(' · '), zh)
+    + g.extra.map((x) => block(`${t(x.label)} · ${t(x.cite)}`, x.text_zh)).join('')).join('');
   $('collText').hidden = !texts.size;
 }
 // il riquadro si chiude sul titolo, per lasciare spazio al corpo
