@@ -14,13 +14,15 @@ Funziona nel browser, anche su telefono, senza installare niente e senza passagg
   Accetta codici (`st18`, `ST 36`, `gb20`), sigle della lingua scelta (in italiano `S36`, `IC4`, `MC6`, `DM20`…),
   nomi in pinyin (`zusanli`) o caratteri cinesi (`足三里`). Scrivere solo la sigla (`st`, `vb`) mostra il canale intero.
 - Pannello dei canali: mostra/nascondi, oppure l'icona del mirino per isolarne uno.
-  Il pulsante ↺ della barra torna a tutti i canali, con i secondari spenti, e alla vista di fronte.
+  Il pulsante ↺ della barra torna a tutti i canali, con i secondari spenti e il principale visibile, e alla vista di fronte.
 - **Canali secondari**: il riquadro è sempre presente (si chiude toccando il titolo) e vale per tutti i canali in vista:
   tendino-muscolare (jīng jīn), luò trasversale e longitudinale, profondo (jīng bié).
   Si possono accendere per un canale, per alcuni (per esempio due canali con i loro luò trasversali, per vedere
   dove si toccano) o per tutti. Luò e profondi corrono dentro il corpo: accendendoli la pelle diventa
   semitrasparente da sola. Con un solo canale in vista il principale diventa nero e il riquadro mostra
   anche i punti toccati e i testi classici; con più canali ognuno tiene il suo colore.
+  La prima casella, «Canale principale», nasconde i canali principali per vedere solo i secondari:
+  restano visibili e selezionabili i punti da cui i secondari partono, arrivano o che toccano.
 - Sul telefono la scheda del punto è compatta e sta in basso a sinistra; i canali secondari
   stanno in basso a destra, allineati alla scheda.
 - Viste rapide (davanti, dietro, lati) e pelle trasparente.

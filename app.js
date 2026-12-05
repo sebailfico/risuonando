@@ -71,6 +71,7 @@ const S = {
   transparent: false,
   collData: null,                     // data/collaterals.json
   collOn: new Set(),                  // tipi di collaterali accesi (restano scelti cambiando canale)
+  mainOn: true,                       // canale principale visibile (spento: restano solo i secondari)
   autoSkin: false,                    // pelle resa trasparente dai collaterali, non dall'utente
   darkMain: null,                     // canale disegnato in nero
   contacts: new Set(),                // punti di altri canali toccati dai collaterali accesi: visibili anche se il loro canale è nascosto
@@ -259,6 +260,9 @@ function currentPointRadius() {
   return THREE.MathUtils.clamp(POINT_PX * mmPerPx, POINT_MIN_MM, POINT_MAX_MM);
 }
 const _m = new THREE.Matrix4(), _s = new THREE.Vector3(), _pos = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
+// un canale si disegna se è in vista e il principale non è stato spento dal riquadro dei secondari
+const mainShown = (m) => S.mainOn && !S.hidden.has(m);
+
 function updatePointScale(force) {
   const r = currentPointRadius();
   if (!force && Math.abs(r - pointRadius) / r < 0.02) return;
@@ -267,7 +271,7 @@ function updatePointScale(force) {
     mesh.userData.points.forEach((p, i) => {
       const k = p.code === S.selected ? 1.7 : 1;
       // di un canale nascosto si vedono solo i punti toccati dai collaterali
-      _s.setScalar(!S.hidden.has(p.meridian) || S.contacts.has(p.code) ? r * k : 0);
+      _s.setScalar(mainShown(p.meridian) || S.contacts.has(p.code) ? r * k : 0);
       // mezza sfera appoggiata sulla pelle e orientata verso l'esterno: da fuori sembra un pallino,
       // dall'interno (orbite, fessure) non spunta nulla
       if (!p.q) p.q = new THREE.Quaternion().setFromUnitVectors(_up, pointNormal(p));
@@ -419,7 +423,7 @@ function buildLines(data) {
 
 function applyVisibility() {
   for (const m of MERIDIANS) {
-    if (lineMeshes.get(m.code)) lineMeshes.get(m.code).visible = !S.hidden.has(m.code);
+    if (lineMeshes.get(m.code)) lineMeshes.get(m.code).visible = mainShown(m.code);
   }
   renderMeridianList();
   updateCollaterals(); // aggiorna anche i punti (vedi refreshPoints)
@@ -428,7 +432,7 @@ function applyVisibility() {
 
 function refreshPoints() {
   for (const [code, mesh] of pointMeshes) {
-    mesh.visible = !S.hidden.has(code) || mesh.userData.points.some((p) => S.contacts.has(p.code));
+    mesh.visible = mainShown(code) || mesh.userData.points.some((p) => S.contacts.has(p.code));
   }
   updatePointScale(true);
 }
@@ -464,7 +468,7 @@ function pickAt(clientX, clientY, radius = PICK_PX) {
   const x = clientX - rect.left, y = clientY - rect.top, w = rect.width, h = rect.height;
   const cands = [];
   for (const p of S.points) {
-    if (S.hidden.has(p.meridian) && !S.contacts.has(p.code)) continue;
+    if (!mainShown(p.meridian) && !S.contacts.has(p.code)) continue;
     _v.copy(p.v).project(camera);
     if (_v.z > 1 || _v.z < -1) continue;
     const sx = (_v.x + 1) / 2 * w, sy = (1 - _v.y) / 2 * h;
@@ -665,6 +669,7 @@ $('resetBtn').addEventListener('click', () => {
   closeSearch(true);
   S.hidden.clear();
   S.collOn.clear(); // anche i canali secondari tornano spenti
+  S.mainOn = true;
   applyVisibility();
   if (S.selected) deselect();
   goView('front');
@@ -750,7 +755,8 @@ function updateCollaterals() {
       const d = data[c][ct.key];
       if (!d) continue;
       collMesh(c, ct).visible = true;
-      for (const x of contactsOf(d, c)) contacts.add(x);
+      // senza il principale restano visibili anche i suoi punti da cui i secondari partono o arrivano
+      for (const x of S.mainOn ? contactsOf(d, c) : anchorsOf(d)) contacts.add(x);
     }
   }
   S.contacts = contacts;
@@ -783,7 +789,11 @@ function autoSkin(need) {
 
 // punti di altri canali toccati da un collaterale (compreso il punto d'arrivo del luò trasversale)
 function contactsOf(d, code) {
-  return [...new Set([...(d.contacts || []), ...(d.to ? [d.to] : [])])].filter((c) => S.byCode.get(c)?.meridian !== code);
+  return anchorsOf(d).filter((c) => S.byCode.get(c)?.meridian !== code);
+}
+// tutti i punti citati da un collaterale: partenza, arrivo, contatti
+function anchorsOf(d) {
+  return [...new Set([...[].concat(d.from || []), ...(d.to ? [d.to] : []), ...(d.contacts || [])])];
 }
 
 function renderCollPanel(chans, avail, on) {
@@ -801,7 +811,11 @@ function renderCollPanel(chans, avail, on) {
     return d.to ? `${from} → ${ref(d.to)}` : from;
   };
   const rows = [];
-  if (single && on.length) rows.push(`<li class="legend"><span class="sw" style="background:${MAIN_DARK}"></span>${esc(t('main_channel'))}</li>`);
+  // prima casella: il canale principale (nero se è uno solo con i secondari accesi, altrimenti i colori dei canali in vista)
+  const cols = chans.map((c) => MER.get(c).color);
+  const mainSw = single ? (on.length ? MAIN_DARK : cols[0]) : `linear-gradient(90deg, ${cols.length > 1 ? cols.join(', ') : `${cols[0]}, ${cols[0]}`})`;
+  rows.push(`<li class="main-row"><label><input type="checkbox" data-main style="accent-color:${MAIN_DARK}"${S.mainOn ? ' checked' : ''}>
+      <span class="sw" style="background:${mainSw}"></span><span>${esc(t('main_channel'))}</span></label></li>`);
   for (const ct of avail) {
     const isOn = S.collOn.has(ct.key);
     rows.push(`<li><label><input type="checkbox" data-type="${ct.key}" style="accent-color:${ct.color}"${isOn ? ' checked' : ''}>
@@ -834,6 +848,7 @@ $('collToggle').addEventListener('click', () => {
   $('collToggle').setAttribute('aria-expanded', String(open));
 });
 $('collList').addEventListener('change', (e) => {
+  if (e.target.dataset && 'main' in e.target.dataset) { S.mainOn = e.target.checked; applyVisibility(); return; }
   const k = e.target.dataset?.type;
   if (!k) return;
   if (e.target.checked) S.collOn.add(k); else S.collOn.delete(k);
